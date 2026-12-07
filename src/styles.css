@@ -1,0 +1,868 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: -apple-system, "SF Pro Text", "SF Pro Display", system-ui, "Satoshi", sans-serif;
+  --font-display: -apple-system, "SF Pro Display", "SF Pro Text", system-ui, "Satoshi", sans-serif;
+
+  --color-canvas: #fbf6ee;
+  --color-bg: #fbf6ee;
+  --color-surface: #ffffff;
+  --color-raised: #f6f0e6;
+  --color-fg: #271610;
+  --color-muted: #635147;
+  --color-faint: #8a7568;
+  --color-border: oklch(0.22 0.03 40 / 0.12);
+  --color-primary: #e84400;
+  --color-primary-fg: #271610;
+  --color-primary-soft: oklch(0.62 0.21 38 / 0.16);
+  --color-primary-mute: #e13b00;
+  --color-warm: #ffb113;
+  --color-move: #e13b00;
+  --color-lift: #cd167b;
+  --color-fuel: #46ac2a;
+  --color-study: #7139cb;
+  --color-habit: #dfa700;
+  --color-sleep: #009ba3;
+  --color-streak: #dfa700;
+  --color-ready-lo: #f12d28;
+  --color-ready-mid: #ffb113;
+  --color-ready-hi: #46ac2a;
+  --color-danger: #f12d28;
+
+  --glass-l: 0.22;
+  --glass-chroma: 0.02;
+  --glass-hue: 70;
+  --spec: oklch(1 0 0 / 0.42);
+  --spec-edge: oklch(1 0 0 / 0.14);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: -apple-system, "SF Pro Display", "SF Pro Text", system-ui, "Satoshi", sans-serif;
+    font-size: 17px;
+    -webkit-text-size-adjust: 100%;
+    text-underline-offset: 0.2em;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea {
+    font: inherit;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.ember-phone h1 {
+  view-transition-name: ember-title;
+}
+
+.ember-phone button {
+  min-height: 2.75rem;
+}
+
+.ember-tabbar button {
+  min-height: 0;
+}
+
+.tab-label {
+  margin-top: 2px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.ember-ring {
+  stroke-dashoffset: var(--ring-off);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ember-ring {
+    animation: ember-ring 480ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+}
+
+@keyframes ember-ring {
+  from { stroke-dashoffset: var(--ring-full); }
+  to { stroke-dashoffset: var(--ring-off); }
+}
+
+::view-transition-old(ember-title),
+::view-transition-new(ember-title) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ember-phone :is(p, li) {
+  text-wrap: pretty;
+}
+
+.sheet-panel {
+  max-height: 92dvh;
+  transition: height 280ms cubic-bezier(0.32, 0.72, 0, 1), max-height 280ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.sheet-panel[data-snap="half"] {
+  height: 50dvh;
+  max-height: 50dvh;
+}
+
+.ember-spark {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  animation: ember-spark 720ms ease-out forwards;
+}
+
+.ember-pop {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  font-family: var(--font-display);
+  font-size: 3.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--color-primary);
+  animation: ember-pop 760ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes ember-spark {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes ember-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.86);
+    opacity: 0;
+  }
+  38% {
+    transform: translate(-50%, -50%) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+.ember-bar {
+  width: 100%;
+}
+
+:root {
+  interpolate-size: allow-keywords;
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+sup {
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+  top: -0.5em;
+}
+
+h1 {
+  font-size: 2.125rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.ember-phone :is(h2, h3) {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.hero-num {
+  font-size: 4rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.dial-num {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.hero-unit {
+  position: relative;
+  top: -0.22em;
+  margin-left: 0.18em;
+  font-size: 0.36em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  opacity: 0.62;
+}
+
+.ember-phone .font-display {
+  letter-spacing: -0.028em;
+  line-height: 1.12;
+}
+
+.ember-acro {
+  font-size: 1.25rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: none;
+}
+
+.ember-phone {
+  font-weight: 400;
+  letter-spacing: -0.011em;
+  line-height: 1.47;
+  font-variant-numeric: lining-nums;
+}
+
+.ember-phone :is(h1, h2, h3) + :is(p, ul) {
+  margin-top: 0.7rem;
+}
+
+.ember-noscroll {
+  scrollbar-width: none;
+}
+
+.ember-noscroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ember-fade {
+  position: relative;
+}
+
+.ember-fade::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2.5rem;
+  pointer-events: none;
+  background: linear-gradient(90deg, oklch(0.16 0.02 60 / 0), oklch(0.16 0.02 60 / 0.94));
+}
+
+.ember-skeleton {
+  background: linear-gradient(90deg, var(--color-raised), var(--color-surface), var(--color-raised));
+  background-size: 200% 100%;
+}
+
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press {
+    transition: scale 150ms ease-out;
+  }
+
+  .press:active:not(:disabled) {
+    scale: 0.97;
+  }
+
+  .ember-chip {
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+
+  .ember-bar {
+    transition: transform 200ms ease-out;
+  }
+
+  .ember-rise {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: ember-rise 300ms ease-out both;
+  }
+
+  .ember-chart .recharts-line-curve {
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 1200;
+    animation: ember-draw 300ms ease-out forwards;
+  }
+
+  .ember-skeleton {
+    animation: ember-sheen 1.2s ease-out infinite;
+  }
+
+  .ember-scrim {
+    animation: ember-scrim 200ms ease-out;
+  }
+
+  .ember-sheet {
+    transform-origin: bottom center;
+    animation: ember-sheet 200ms ease-out;
+  }
+
+  .ember-shake {
+    animation: ember-shake 360ms ease-in-out;
+  }
+}
+
+@keyframes ember-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ember-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ember-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes ember-scrim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ember-sheet {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes ember-shake {
+  0% {
+    transform: translateX(0);
+  }
+  16.67% {
+    transform: translateX(-10px);
+  }
+  33.33% {
+    transform: translateX(10px);
+  }
+  50% {
+    transform: translateX(-6px);
+  }
+  66.67% {
+    transform: translateX(6px);
+  }
+  83.33% {
+    transform: translateX(-3px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.ember-frame {
+  min-height: 100dvh;
+}
+
+.ember-phone {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 27.5rem;
+  height: 100dvh;
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+@media (min-width: 64rem) {
+  .ember-frame {
+    display: grid;
+    height: 100dvh;
+    grid-template-columns: minmax(0, 1fr) 27.5rem minmax(0, 1fr);
+  }
+
+  .ember-phone {
+    max-width: none;
+    margin-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+:root,
+[data-theme="light"] {
+  --tint: #ff6531;
+  --color-canvas: #fbf6ee;
+  --color-bg: #fbf6ee;
+  --color-surface: #ffffff;
+  --color-raised: #f6f0e6;
+  --color-fg: #271610;
+  --color-muted: #635147;
+  --color-faint: #8a7568;
+  --color-border: oklch(0.22 0.03 40 / 0.12);
+  --color-primary: #e84400;
+  --color-primary-fg: #271610;
+  --color-move: #e13b00;
+  --color-lift: #cd167b;
+  --color-fuel: #46ac2a;
+  --color-study: #7139cb;
+  --color-habit: #dfa700;
+  --color-sleep: #009ba3;
+  --color-streak: #dfa700;
+}
+
+[data-theme="dark"] {
+  --tint: #ff6531;
+  --color-canvas: #110907;
+  --color-bg: #110907;
+  --color-surface: #201511;
+  --color-raised: #2f201b;
+  --color-fg: #f9f4ee;
+  --color-muted: #c0b5aa;
+  --color-faint: #8d8076;
+  --color-border: oklch(1 0 0 / 0.14);
+  --color-primary: #ff6531;
+  --color-primary-fg: #271610;
+  --color-move: #ff6531;
+  --color-lift: #f84b9f;
+  --color-fuel: #a4ea49;
+  --color-study: #9e71fd;
+  --color-habit: #fdd343;
+  --color-sleep: #40e5e5;
+  --color-streak: #fdd343;
+  --color-ready-lo: #f12d28;
+  --color-ready-mid: #ffb113;
+  --color-ready-hi: #a4ea49;
+}
+
+.ember-phone {
+  background: transparent;
+  color: var(--color-fg);
+}
+
+.ember-phone .bg-bg {
+  background-color: transparent;
+}
+
+.ember-mesh {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(80% 36% at 50% 100%, color-mix(in oklch, var(--tint, #ff6531) 42%, transparent), transparent 70%),
+    radial-gradient(120% 80% at 20% 0%, var(--tint, #ff6531), transparent 60%),
+    var(--color-bg);
+}
+
+.ember-noise {
+  position: absolute;
+  inset: -30%;
+  opacity: 0.18;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+  animation: ember-drift 60s linear infinite;
+}
+
+.ember-blob {
+  display: none;
+}
+
+@keyframes ember-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(4%, 3%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@property --arc {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.ember-arc {
+  --arc: 0deg;
+  background: conic-gradient(from -90deg, var(--arc-color, var(--color-primary)) var(--arc), color-mix(in srgb, var(--arc-color, var(--color-primary)) 18%, transparent) 0);
+  transition: --arc 500ms cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.ember-card {
+  background: var(--color-surface);
+  color: var(--color-fg);
+  border-radius: 24px;
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.5) inset, 0 10px 28px oklch(0.22 0.04 40 / 0.08);
+}
+
+.ember-fire {
+  background: linear-gradient(135deg, #f12d28 0%, #ff6531 35%, #ffb113 70%, #fddc5b 100%);
+  color: #271610;
+}
+
+.ember-hero {
+  position: relative;
+  margin-inline: -16px;
+  padding: 8px 16px 20px;
+  background: radial-gradient(120% 90% at 20% 0%, var(--tint, #ff6531), transparent 62%);
+}
+
+.glass {
+  position: relative;
+  border-radius: 28px;
+  color: var(--color-fg);
+  background: oklch(1 0 0 / 0.1);
+  -webkit-backdrop-filter: blur(10px) saturate(170%);
+  backdrop-filter: blur(10px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.6),
+    inset 0 -1px 0 oklch(1 0 0 / 0.14),
+    inset 0 0 0 1px oklch(1 0 0 / 0.18),
+    inset 0 -10px 18px oklch(0 0 0 / 0.18),
+    0 1px 1px oklch(0 0 0 / 0.1),
+    0 4px 8px oklch(0 0 0 / 0.12),
+    0 16px 32px oklch(0 0 0 / 0.2);
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 70% at var(--mx, 25%) var(--my, 0%), oklch(1 0 0 / 0.38), transparent 55%);
+  mix-blend-mode: screen;
+}
+
+.glass-thin,
+.glass-regular,
+.glass-thick,
+.glass-fill,
+.glass-fill-strong {
+  border-radius: inherit;
+}
+
+.glass-static,
+.ember-row {
+  background: var(--color-surface);
+  color: var(--color-fg);
+  border-radius: 24px;
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.45) inset, 0 8px 22px oklch(0.22 0.04 40 / 0.06);
+}
+
+.meter {
+  background: color-mix(in srgb, var(--color-fg) 14%, transparent);
+}
+
+.is-refracting {
+  -webkit-backdrop-filter: url(#lg) blur(1px) saturate(170%);
+  backdrop-filter: url(#lg) blur(1px) saturate(170%);
+}
+
+.ember-edge-top,
+.ember-edge-bot {
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 24;
+}
+
+.ember-edge-top {
+  top: 0;
+  height: 56px;
+  background: linear-gradient(to bottom, var(--color-bg), transparent);
+}
+
+.ember-edge-bot {
+  bottom: 0;
+  height: 108px;
+  background: linear-gradient(to top, var(--color-bg), transparent);
+}
+
+.ember-flame {
+  transform-origin: 50% 80%;
+  animation: ember-flicker 1.6s ease-in-out infinite;
+}
+
+@keyframes ember-flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.06) rotate(2deg); }
+}
+
+.ember-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  text-transform: none;
+  color: var(--color-fg);
+  opacity: 0.62;
+}
+
+.ember-label.dial-caption {
+  margin-top: 0.45rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.ember-tabbar {
+  position: absolute;
+  z-index: 30;
+  right: 16px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 16px;
+  display: grid;
+  height: 64px;
+  grid-template-columns: repeat(5, 1fr);
+  isolation: isolate;
+  border-radius: 999px;
+  transition:
+    height 350ms cubic-bezier(0.32, 0.72, 0, 1),
+    left 350ms cubic-bezier(0.32, 0.72, 0, 1),
+    right 350ms cubic-bezier(0.32, 0.72, 0, 1),
+    width 350ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ember-tabbar > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ember-tabbar[data-compact="true"] {
+  right: 0;
+  left: 0;
+  width: 17.5rem;
+  height: 56px;
+  margin-inline: auto;
+}
+
+.ember-tabbar[data-compact="true"] .tab-label {
+  display: none;
+}
+
+.ember-pill {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  z-index: 1;
+  width: calc((100% - 10px) / 5);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-fg) 10%, transparent);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.45);
+  transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ember-pill.is-land {
+  animation: ember-land 420ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes ember-land {
+  0% { scale: 1 1; }
+  35% { scale: 1.18 0.84; }
+  100% { scale: 1 1; }
+}
+
+.ember-fab {
+  position: absolute;
+  z-index: 31;
+  right: 20px;
+  bottom: calc(64px + max(20px, env(safe-area-inset-bottom)));
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 999px;
+  color: #271610;
+  background: linear-gradient(135deg, #f12d28, #ff6531 40%, #ffb113);
+  box-shadow: 0 10px 24px oklch(0.62 0.21 38 / 0.35);
+}
+
+.ember-sticky {
+  position: sticky;
+  z-index: 22;
+  top: calc(env(safe-area-inset-top) + 3.35rem);
+}
+
+.glass-fill > *,
+.glass-fill-strong > *,
+.glass-thick > *,
+.glass-regular > *,
+.glass-thin > *,
+.ember-fab > * {
+  position: relative;
+  z-index: 2;
+}
+
+.ember-now {
+  position: absolute;
+  z-index: 31;
+  right: 88px;
+  bottom: calc(72px + max(16px, env(safe-area-inset-bottom)));
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding-inline: 16px;
+  border-radius: 999px;
+}
+
+.ember-tabbar button[aria-selected="true"] svg {
+  transform: scale(1.12);
+}
+
+.glass-cta,
+.ember-phone button.bg-primary {
+  color: #271610;
+  background: linear-gradient(135deg, #f12d28, #ff6531 45%, #ffb113);
+  border: 0;
+  box-shadow: 0 8px 20px oklch(0.62 0.21 38 / 0.28);
+}
+
+.ember-inline-title {
+  pointer-events: none;
+  position: absolute;
+  z-index: 28;
+  top: max(8px, env(safe-area-inset-top));
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  transition: opacity 350ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ember-inline-title span {
+  pointer-events: auto;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass,
+  .is-refracting,
+  .ember-tabbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    filter: none;
+    background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ember-blob,
+  .ember-pill,
+  .ember-tabbar,
+  .ember-inline-title,
+  .ember-flame,
+  .ember-noise {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (color-gamut: p3) {
+  :root,
+  [data-theme="light"] {
+    --color-primary: color(display-p3 0.85 0.31 0.04);
+    --color-move: color(display-p3 0.82 0.28 0.04);
+    --color-lift: color(display-p3 0.72 0.16 0.48);
+    --color-fuel: color(display-p3 0.38 0.65 0.22);
+    --color-study: color(display-p3 0.42 0.25 0.76);
+    --color-habit: color(display-p3 0.82 0.66 0.16);
+    --color-sleep: color(display-p3 0.12 0.58 0.62);
+    --tint: color(display-p3 0.93 0.42 0.22);
+  }
+
+  [data-theme="dark"] {
+    --color-primary: color(display-p3 1 0.42 0.22);
+    --color-move: color(display-p3 1 0.42 0.22);
+    --color-lift: color(display-p3 0.91 0.34 0.62);
+    --color-fuel: color(display-p3 0.7 0.9 0.36);
+    --color-study: color(display-p3 0.64 0.46 0.97);
+    --color-habit: color(display-p3 0.97 0.83 0.32);
+    --color-sleep: color(display-p3 0.42 0.88 0.88);
+    --color-streak: color(display-p3 0.97 0.83 0.32);
+  }
+}
+
