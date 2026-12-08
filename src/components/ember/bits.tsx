@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { X, Flame as FlameIcon } from "./icons";
 import { cn } from "@/lib/cn";
 
 const GLOSS: Record<string, string> = {
@@ -18,13 +18,7 @@ export function SectionLabel({ children }: { children: ReactNode }) {
 
 export function Flame({ days = 1 }: { days?: number }) {
   const size = days >= 30 ? 72 : days >= 7 ? 52 : 36;
-  return (
-    <svg className="ember-flame inline-block" width={size} height={Math.round(size * 1.15)} viewBox="0 0 64 74" aria-hidden="true">
-      <path fill="#ff6531" d="M32 70C18 70 8 60 8 46 8 32 18 24 22 12c2 8 6 12 10 14C32 16 38 6 46 0c2 12 8 18 10 26 8 4 12 12 12 22 0 14-12 22-36 22z" />
-      <path fill="#fdd343" d="M32 68c-8 0-14-7-14-15 2 1 6-7 10-13 2 6 6 8 8 8 0-5 4-11 8-15 4 7 8 11 8 18 0 9-6 17-20 17z" />
-      {days >= 30 ? <circle cx="32" cy="38" r="29" fill="none" stroke="#dfa700" strokeWidth="2" /> : null}
-    </svg>
-  );
+  return <FlameIcon className="ember-flame inline-block" size={size} aria-hidden="true" />;
 }
 
 export function Card({

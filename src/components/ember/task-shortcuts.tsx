@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, Plus, Repeat2, Trash2, Pencil } from "lucide-react";
+import { CalendarDays, Plus, Repeat2, Trash2, Pencil } from "./icons";
 import { toast } from "sonner";
 import { useEmber } from "@/lib/ember/store";
 import { useTaskLists } from "@/lib/ember/use-task-lists";

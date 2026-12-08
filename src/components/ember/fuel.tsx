@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Apple, ChevronLeft, ChevronRight, Coffee, Moon, Utensils } from "lucide-react";
+import { Apple, ChevronLeft, ChevronRight, Coffee, Moon, Utensils } from "./icons";
 import { toast } from "sonner";
 import { MEAL_PRESETS } from "@/lib/ember/catalog";
 import { dayKey, formatDay, shiftDay } from "@/lib/ember/dates";
@@ -222,16 +222,8 @@ export function Fuel() {
 
 function Plate({ slot }: { slot: MealSlot }) {
   const tone = slot === "breakfast" ? "var(--color-warm)" : slot === "snack" ? "var(--color-habit)" : "var(--color-fuel)";
-  return (
-    <svg viewBox="0 0 64 64" className="size-12 shrink-0" aria-hidden="true">
-      <circle cx="32" cy="34" r="22" fill="none" stroke={tone} strokeWidth="3" />
-      <circle cx="32" cy="34" r="14" fill={tone} opacity="0.18" />
-      {slot === "breakfast" && <ellipse cx="32" cy="34" rx="8" ry="6" fill={tone} />}
-      {slot === "lunch" && <path d="M24 34h16M32 26v16" stroke={tone} strokeWidth="3" strokeLinecap="round" />}
-      {slot === "dinner" && <path d="M22 36c4 6 16 6 20 0" fill="none" stroke={tone} strokeWidth="3" strokeLinecap="round" />}
-      {slot === "snack" && <circle cx="32" cy="34" r="4" fill={tone} />}
-    </svg>
-  );
+  const Icon = slot === "breakfast" ? Coffee : slot === "snack" ? Apple : slot === "dinner" ? Moon : Utensils;
+  return <span className="meal-symbol" style={{ color: tone }}><Icon size={30} /></span>;
 }
 
 function MealRow({

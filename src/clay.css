@@ -439,3 +439,87 @@ body, button, input, select, textarea { font-family: var(--font-sans); }
 }
 .clay-task-art { flex-direction: column; justify-content: center; }
 .clay-task-art > span:not(.samoyed) { position: static; display: block; width: 100%; text-align: center; white-space: normal; margin-top: 4px; }
+/* Expressive warmth: rounded display type, precise text, and dimensional icons. */
+@font-face {
+ font-family: "Lalife Rounded";
+ src: url("/fonts/NunitoVariable.woff2") format("woff2");
+ font-weight: 400 900;
+ font-style: normal;
+ font-display: swap;
+}
+:root { --font-rounded: "Lalife Rounded", ui-rounded, var(--font-sans); }
+.ember-phone h1, .clay-brand strong { font-family: var(--font-rounded); font-size: 2.235rem; font-weight: 800; letter-spacing: -.035em; line-height: 1.08; }
+.ember-phone :is(h2,h3) { font-family: var(--font-rounded); font-weight: 750; letter-spacing: -.02em; }
+.clay-today-header { align-items: center; }
+.clay-today-header .clay-hello { margin-top: 6px; font-size: var(--type-callout); line-height: 1.35; font-weight: 500; color: var(--color-fg); }
+.clay-today-header .clay-date { font-size: var(--type-caption); color: var(--color-muted); }
+.clay-today .clay-welcome-compact { position: relative; overflow: hidden; min-height: 288px; padding: 24px; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 0; isolation: isolate; border-radius: 32px; background: linear-gradient(140deg,var(--clay-sage),color-mix(in srgb,var(--clay-sage) 55%,var(--color-surface))); box-shadow: inset 0 2px 2px #ffffff95, inset 0 -4px 8px #71836512, 0 14px 24px #60735713; }
+.clay-welcome-compact::before { content: ""; position: absolute; right: -38px; bottom: -80px; width: 230px; height: 230px; border-radius: 50%; background: var(--clay-lavender); opacity: .65; z-index: -1; }
+.clay-welcome .clay-welcome-copy h1 { font-family: var(--font-rounded); font-size: clamp(1.765rem, 7.6vw, 2.47rem); font-weight: 850; line-height: 1.03; letter-spacing: -.04em; margin-top: 13px; text-wrap: initial; }
+.clay-welcome-compact .clay-welcome-copy > p { font-size: .824rem; line-height: 1.42; max-width: 25ch; margin-top: 13px; margin-bottom: 18px; }
+.clay-welcome-compact .clay-companion-art { align-self: end; width: 138%; margin-left: -14%; margin-bottom: 6px; pointer-events: none; }
+.clay-welcome-compact .clay-companion-art > .samoyed { filter: drop-shadow(0 9px 8px #53624e16); }
+.clay-gentle-tag { font-size: .706rem; font-weight: 500; gap: 6px; }
+.clay-primary-button { border-radius: 17px; min-height: 46px; padding-inline: 17px; }
+.daily-essentials { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.daily-essentials button { flex-wrap: wrap; align-content: start; gap: 10px; padding: 17px; min-height: 118px; border-radius: 25px; }
+.daily-essentials button > svg:first-child { width: 28px; height: 28px; padding: 0; }
+.daily-essentials button > svg:last-child { margin-left: auto; width: 17px; height: 17px; }
+.daily-essentials button > span:not([aria-hidden]) { flex-basis: calc(100% - 36px); order: 2; }
+.daily-essentials button > span[aria-hidden] { margin-left: auto; order: 0; }
+.daily-essentials strong { font-family: var(--font-rounded); font-size: .941rem; font-weight: 750; line-height: 1.2; }
+.daily-essentials small { font-size: .706rem; }
+.ember-phone .task-preview h2 { font-family: var(--font-rounded); font-size: 1.176rem; font-weight: 800; letter-spacing: -.025em; }
+.task-open-arrow { border-radius: 50%; background: var(--clay-sage); box-shadow: var(--clay-small-shadow); }
+.task-preview .task-row { border-bottom: 0; }
+.ember-phone .hero-num, .task-focus [role="timer"], .clay-rhythm dd { font-family: var(--font-rounded); font-weight: 750; letter-spacing: -.035em; font-variant-numeric: tabular-nums lining-nums; }
+.ember-phone .hero-num { font-size: 2.824rem; }
+.ember-phone .dial-num { font-family: var(--font-rounded); font-weight: 800; }
+.clay-rhythm dd { font-size: 1.882rem; line-height: 1.1; }
+.clay-rhythm dd span.font-sans { font-family: var(--font-sans); letter-spacing: 0; }
+.daily-rituals .ember-label:first-child { font-family: var(--font-rounded); font-size: 1.176rem; font-weight: 800; color: var(--color-fg); }
+.ember-tabbar { box-shadow: 0 10px 28px #35433628, inset 0 1px 1px var(--color-surface); }
+.ember-tabbar button { gap: 5px; }
+.ember-tabbar button > span:first-child { width: 26px; height: 26px; }
+.ember-tabbar button svg { width: 25px; height: 25px; }
+.ember-tabbar button[aria-selected=true] { background: var(--clay-sage); box-shadow: inset 0 1px 2px #ffffff70, 0 3px 7px #52634720; }
+.ember-tabbar .tab-label { font-family: var(--font-rounded); font-size: .647rem; font-weight: 700; }
+.clay-side-nav button { min-height: 56px; font-size: .941rem; }
+.clay-nav-icon svg { width: 25px; height: 25px; }
+.clay-side-nav button[aria-selected=true] .clay-nav-icon { color: var(--color-primary); }
+.clay-brand strong { font-size: 1.65rem; }
+.clay-brand-mark { border-radius: 19px; }
+.clay-small-icon svg, .daily-rituals li > svg, .daily-rituals li > button > svg { width: 24px; height: 24px; }
+.clay-profile-hero p:first-child { font-family: var(--font-rounded); font-weight: 800; letter-spacing: -.025em; }
+.routine-saved h3 { font-family: var(--font-rounded); font-weight: 800; }
+.task-check { border-radius: 9px; width: 24px; height: 24px; }
+.task-check.is-done { box-shadow: 0 3px 0 color-mix(in srgb,var(--color-primary) 70%,#15271c), inset 0 1px 1px #ffffff60; }
+@media (min-width:64rem) {
+ .clay-today .clay-welcome-compact { min-height: 292px; padding: 28px 32px; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); }
+ .clay-welcome .clay-welcome-copy h1 { font-size: 2.824rem; }
+ .clay-welcome-compact .clay-welcome-copy > p { max-width: 30ch; font-size: .882rem; }
+ .clay-welcome-compact .clay-companion-art { width: 110%; margin: -10px 0 -6px -5%; align-self: center; }
+ .clay-welcome-compact .clay-companion-art .samoyed { max-height: 300px; }
+ .daily-essentials button { min-height: 118px; }
+}
+@media (max-width:380px) {
+ .clay-today .clay-welcome-compact { padding: 19px; min-height: 300px; }
+ .clay-welcome .clay-welcome-copy h1 { font-size: 1.706rem; }
+ .clay-welcome-compact .clay-welcome-copy > p { font-size: .765rem; }
+ .clay-primary-button { padding-inline: 12px; font-size: .824rem; }
+ .daily-essentials button { padding: 14px; }
+ .daily-essentials strong { font-size: .882rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+ .clay-primary-button, .task-open-arrow, .clay-nav-icon, .daily-essentials button > svg { transition: transform 180ms cubic-bezier(.2,.8,.2,1); }
+ .clay-primary-button:active { transform: translateY(3px) scale(.98); }
+ .daily-essentials button:active > svg { transform: scale(.9) rotate(-5deg); }
+ .clay-side-nav button:active .clay-nav-icon { transform: scale(.88); }
+ .task-check.is-done { animation: clay-pop 220ms cubic-bezier(.2,.8,.2,1); }
+ @keyframes clay-pop { 0% { transform: scale(.85); } 65% { transform: scale(1.1); } 100% { transform: scale(1); } }
+}
+.meal-symbol { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; border-radius: 17px; background: color-mix(in srgb,currentColor 12%,var(--color-surface)); box-shadow: inset 0 1px 1px #ffffff60; }
+.ember-fire > .ember-flame { color: var(--clay-apricot); }
+@media (max-width:63.999rem) { .clay-today .clay-welcome-compact { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); } }
+@media (max-width:380px) { .clay-welcome .clay-welcome-copy h1 { font-size: 1.529rem; } }
+[data-theme="dark"] .clay-today .clay-welcome-compact { box-shadow: inset 0 1px 1px #5a705d, inset 0 -2px 5px #10201730, 0 14px 24px #07150f33; }

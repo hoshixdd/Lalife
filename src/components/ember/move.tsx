@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Anchor, Bike, Footprints, Heart, Mountain, PersonStanding, Play, Waves } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Anchor, Bike, Footprints, Heart, Mountain, PersonStanding, Play, Waves } from "./icons";
+import type { LucideIcon } from "./icons";
 import { toast } from "sonner";
 import { formatDay, formatDuration, trimNum } from "@/lib/ember/dates";
 import { dayKey } from "@/lib/ember/dates";

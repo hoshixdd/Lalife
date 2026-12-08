@@ -20,7 +20,7 @@ import {
   Search,
   Timer,
   Trash2,
-} from "lucide-react";
+} from "./icons";
 import { toast } from "sonner";
 import { useEmber } from "@/lib/ember/store";
 import { dayKey, formatDay, shiftDay, uid } from "@/lib/ember/dates";
@@ -89,7 +89,7 @@ export function TaskPreview() {
         <button
           type="button"
           aria-label="Open tasks"
-          className="task-icon text-primary"
+          className="task-icon task-open-arrow text-primary"
           onClick={() => setTab("tasks")}
         >
           <ArrowRight className="size-5" />

@@ -1,6 +1,6 @@
 import { useTaskLists } from "@/lib/ember/use-task-lists";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Pencil, Trash2, CalendarDays } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pencil, Trash2, CalendarDays } from "./icons";
 import { toast } from "sonner";
 import { useEmber } from "@/lib/ember/store";
 import { taskCalendarDates, taskOverlaps, type LifeTask } from "@/lib/ember/tasks";

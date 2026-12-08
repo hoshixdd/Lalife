@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Play } from "lucide-react";
+import { Play } from "./icons";
 import { getProgram, volumeOf, weekStats } from "@/lib/ember/metrics";
 import { formatDay, formatDuration, fmt, dayKey } from "@/lib/ember/dates";
 import { nextDay } from "@/lib/ember/metrics";

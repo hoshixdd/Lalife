@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bell } from "lucide-react";
+import { Bell } from "./icons";
 import { toast } from "sonner";
 import { useEmber } from "@/lib/ember/store";
 import { taskReminder } from "@/lib/ember/tasks";

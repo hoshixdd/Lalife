@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, Plus, X } from "lucide-react";
+import { ChevronLeft, Plus, X } from "./icons";
 import { toast } from "sonner";
 import { PATTERNS } from "@/lib/ember/catalog";
 import { formatClock, trimNum } from "@/lib/ember/dates";

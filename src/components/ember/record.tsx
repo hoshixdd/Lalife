@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "./icons";
 import { toast } from "sonner";
 import { dayKey, formatClock } from "@/lib/ember/dates";
 import { useEmber } from "@/lib/ember/store";

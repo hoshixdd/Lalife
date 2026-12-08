@@ -1,7 +1,7 @@
 import { QuickCapture } from "./task-shortcuts";
 import { Companion } from "./companion";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { ListTodo, CircleUser, Dumbbell, GraduationCap, Plus, Sun, Utensils, Heart, ShieldCheck, Sparkles, ArrowUpRight } from "lucide-react";
+import { Home, ListTodo, CircleUser, Dumbbell, GraduationCap, Plus, Sun, Utensils, Heart, ShieldCheck, Sparkles, ArrowUpRight } from "./icons";
 import { Toaster, toast } from "sonner";
 import { bootDate, enableLocalClock } from "@/lib/ember/clock";
 import { dayKey, formatClock, trimNum } from "@/lib/ember/dates";
@@ -28,7 +28,7 @@ import { Burst } from "./burst";
 const Progress = lazy(() => import("./progress").then((m) => ({ default: m.Progress })));
 
 const NAV: { id: "today" | "tasks" | "train" | "study" | "fuel" | "you"; label: string; icon: typeof Sun }[] = [
-  { id: "today", label: "Today", icon: Sun },
+  { id: "today", label: "Today", icon: Home },
   { id: "tasks", label: "Tasks", icon: ListTodo },
   { id: "train", label: "Train", icon: Dumbbell },
   { id: "study", label: "Study", icon: GraduationCap },
