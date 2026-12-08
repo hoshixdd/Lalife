@@ -1,3 +1,4 @@
+import { Companion } from "./companion";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { GOAL_LABEL, PROGRAMS, TARGETS_BY_GOAL } from "@/lib/ember/catalog";
@@ -119,18 +120,12 @@ export function You() {
   }
 
   return (
-    <div className="flex flex-col gap-6 px-4 pt-6 pb-8">
-      <header>
+    <div className="clay-section clay-you flex flex-col gap-6 px-4 pt-6 pb-8">
+      <header className="clay-section-heading">
         <h1>You</h1>
-        <p className="ember-label mt-1">On this phone</p>
+        <p>Your space. Your pace.</p>
       </header>
-      <div className="ember-hero relative overflow-hidden rounded-[28px]">
-        <span
-          className="pointer-events-none absolute -top-10 -right-8 size-44 rounded-full opacity-80 blur-3xl"
-          style={{ background: "color-mix(in srgb, var(--tint, var(--color-primary)) 75%, white)" }}
-          aria-hidden="true"
-        />
-        <span className="pointer-events-none absolute -bottom-12 -left-8 size-40 rounded-full bg-[var(--color-move)] opacity-35 blur-3xl" aria-hidden="true" />
+      <div className="clay-profile-hero">
         <div className="relative flex items-center gap-4">
           <span className="grid size-20 place-items-center rounded-full bg-surface/80 text-3xl font-semibold shadow-sm backdrop-blur-md" aria-hidden="true">
             {initials}
@@ -140,6 +135,7 @@ export function You() {
             <p className="mt-1.5 text-sm leading-snug text-muted">Logs stay on this phone.</p>
           </div>
         </div>
+      <Companion mood="wave" decorative />
       </div>
 
       <div className="grid grid-cols-5 gap-3">

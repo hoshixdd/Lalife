@@ -1,3 +1,5 @@
+import { Companion } from "./companion";
+import { useCompanionMood } from "./use-companion";
 import { useTaskLists } from "@/lib/ember/use-task-lists";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -70,13 +72,13 @@ export function TaskPreview() {
   const tasks = useEmber((s) => s.tasks);
   const setTab = useEmber((s) => s.setTab);
   const today = useTaskToday();
-  const due = tasks.filter((t) => !t.completedAt && t.due && t.due <= today);
+  const due = tasks.filter((t) => !t.completedAt && t.due && t.due <= today).sort((a, b) => a.due.localeCompare(b.due) || Number(b.priority === "high") - Number(a.priority === "high"));
   const overdue = due.filter((t) => t.due < today).length;
   return (
     <Card className="task-preview">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Life, one task at a time.</h2>
+          <h2 className="text-lg font-semibold">Your next small step.</h2>
           <p className="mt-1 text-sm text-muted">
             {due.length
               ? `${due.length} to do today${overdue ? ` · ${overdue} overdue` : ""}`
@@ -92,7 +94,7 @@ export function TaskPreview() {
           <ArrowRight className="size-5" />
         </button>
       </div>
-      {due.slice(0, 3).map((task) => (
+      {due.slice(0, 2).map((task) => (
         <TaskRow key={task.id} task={task} today={today} onEdit={() => setTab("tasks")} />
       ))}
       {!due.length && (
@@ -109,6 +111,12 @@ export function TaskPreview() {
 }
 
 export function TaskHub() {
+  const companionMood = useCompanionMood();
+  useEffect(() => {
+    const open = () => { window.requestAnimationFrame(() => window.requestAnimationFrame(() => document.getElementById("focus-timer")?.scrollIntoView({ block: "start", behavior: "instant" }))); };
+    window.addEventListener("ember-open-focus", open);
+    return () => window.removeEventListener("ember-open-focus", open);
+  }, []);
   const tasks = useEmber((s) => s.tasks);
   const saveTask = useEmber((s) => s.saveTask);
   const today = useTaskToday();
@@ -196,7 +204,7 @@ export function TaskHub() {
         <p className="mt-3 text-sm text-muted" role="status">
           {pending.filter((t) => t.due && t.due <= today).length} due today · {doneToday} completed
           today
-        </p></div><div className="clay-task-art"><img src="/clay/samoyed.png" alt="" width="136" height="136" /><span>A little at a time.</span></div>
+        </p></div><div className="clay-task-art"><Companion mood={companionMood} decorative /><span>A little at a time.</span></div>
       </header>
       <form
         className="task-capture"
@@ -968,6 +976,7 @@ function FocusTimer({ tasks }: { tasks: LifeTask[] }) {
     if (ready) {
       try {
         localStorage.setItem("lalife-focus-v1", JSON.stringify(focus));
+        window.dispatchEvent(new Event("ember-focus-change"));
       } catch {
         /* Timer remains usable for this session. */
       }
@@ -1000,7 +1009,8 @@ function FocusTimer({ tasks }: { tasks: LifeTask[] }) {
     ? Math.max(0, Math.ceil((focus.endsAt - now) / 1000))
     : focus.remaining;
   return (
-    <section className="task-focus" aria-label="Focus timer">
+    <section id="focus-timer" className="task-focus" aria-label="Focus timer">
+      <div className="focus-companion"><Companion mood={focus.endsAt ? "focus" : focus.remaining === 0 ? "celebrate" : "sleep"} decorative /></div>
       <div className="flex items-center gap-2">
         <Timer className="size-5 text-primary" />
         <h2 className="text-xl font-semibold">One thing at a time</h2>

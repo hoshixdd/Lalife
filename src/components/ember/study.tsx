@@ -95,11 +95,11 @@ export function Study() {
   const score = latestCheck ? readiness(latestCheck) : null;
 
   return (
-    <div className="flex flex-col gap-6 px-4 pt-6 pb-8">
-      <header>
+    <div className="clay-section clay-study flex flex-col gap-6 px-4 pt-6 pb-8">
+      <header className="clay-section-heading">
         <h1>Study</h1>
         <p className="mt-2 text-muted">
-          The numbers, taught. Formulas, a week you can argue with, and a coach that only speaks when you ask. Nothing here is a diagnosis.
+          Understand your rhythm. Explore your training, practice a formula, or ask the coach.
         </p>
       </header>
 
@@ -126,6 +126,7 @@ export function Study() {
         </div>
       </div>
 
+      <p className="clay-study-note">Learning tools, not a diagnosis. The coach only responds when you ask.</p>
       {lens === "if" && <IfDesk input={input} lab={lab} />}
       {lens === "lab" && <LabView lab={lab} units={state.profile.units} score={score} />}
       {lens === "drill" && <Drill units={state.profile.units} />}

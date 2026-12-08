@@ -1,3 +1,4 @@
+import { Companion } from "./companion";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ListTodo, CircleUser, Dumbbell, GraduationCap, Plus, Sun, Utensils, Heart, ShieldCheck, Sparkles, ArrowUpRight } from "lucide-react";
 import { Toaster, toast } from "sonner";
@@ -304,9 +305,9 @@ function TrainFrame({ tab }: { tab: Tab }) {
     ["plan", "Plan"],
   ] as const;
   return (
-    <div>
-      <header className="px-4 pt-5">
-        <h1>Train</h1>
+    <div className="clay-section clay-train">
+      <header className="clay-section-heading">
+        <h1>Train</h1><p>Move in a way that feels like you.</p>
       </header>
       <div className="ember-sticky px-4 py-2">
         <div role="tablist" aria-label="Train" className="glass glass-thick grid grid-cols-3 gap-1 rounded-full p-1">
@@ -507,7 +508,7 @@ function SideStats() {
           </dd>
         </div>
       </dl>
-      <div className="clay-side-companion"><img src="/clay/samoyed.png" alt="" width="180" height="180" /><p>Here for the little wins.</p><span>One day at a time.</span></div>
+      <div className="clay-side-companion"><Companion mood="sleep" decorative /><p>Here for the little wins.</p><span>One day at a time.</span></div>
     </aside>
   );
 }

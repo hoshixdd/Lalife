@@ -1,3 +1,5 @@
+import { Companion } from "./companion";
+import { useCompanionMood, useFocusSnapshot, openFocus } from "./use-companion";
 import { TaskPreview } from "./tasks";
 import { useState } from "react";
 import { Activity, BookOpen, Droplets, Flame, Footprints, Moon, Sun, Heart, ArrowUpRight, Check, ListTodo } from "lucide-react";
@@ -45,6 +47,7 @@ const ICONS: Record<HabitIcon, LucideIcon> = {
 
 export function Today() {
   const state = useEmber();
+  const mood = useCompanionMood();
   const now = useNow();
   const today = dayKey(now);
   const program = getProgram(state.programId);
@@ -81,13 +84,74 @@ export function Today() {
   return (
     <div className="clay-today flex flex-col gap-6 px-4 pt-6 pb-8">
       <header className="clay-today-header"><div><p className="clay-date"><Sun size={15} />{formatDay(today, "long")}</p><h1>{hello}</h1><p>Let’s make a little room for you.</p></div><button type="button" className="clay-avatar clay-mobile-profile" aria-label="Open your profile" onClick={() => state.setTab("you")}>{(name[0] || "Y").toUpperCase()}</button></header>
-      <section className="clay-welcome" aria-label="Your daily companion">
-        <div className="clay-welcome-copy"><span className="clay-gentle-tag"><Heart size={13} />At your own pace</span><h2>A little care.<br />A brighter day.</h2><p>{checkin ? "Your check-in is saved. Choose what feels right for today." : "Take a breath and check in. How are you feeling today?"}</p><button type="button" className="clay-primary-button" onClick={() => setCheckOpen(true)}>{checkin ? "Update check-in" : "Check in"}<ArrowUpRight size={17} /></button></div>
-        <div className="clay-companion-art"><img src="/clay/samoyed.png" alt="A smiling soft clay Samoyed, your daily companion" width="420" height="420" fetchPriority="high" /><span className="clay-art-note"><Check size={12} />You’re doing just fine.</span></div>
+      <DailyEssentials />
+      <TaskPreview />
+      <section className="clay-welcome clay-welcome-compact" aria-label="Your daily companion">
+        <div className="clay-welcome-copy"><span className="clay-gentle-tag"><Heart size={13} />At your own pace</span><h2>{mood === "celebrate" ? "Small wins count." : mood === "sleep" ? "Room to rest." : mood === "focus" ? "One thing at a time." : "A little care goes far."}</h2><p>{mood === "celebrate" ? "You made progress today. Take a moment to enjoy it." : mood === "sleep" ? "The rest can wait. A gentler pace is welcome here." : mood === "focus" ? "Your focus timer is running. Let the other things wait." : checkin ? "Your check-in is saved. Follow your own rhythm today." : "How are you feeling? Make a little space for yourself."}</p><button type="button" className="clay-primary-button" onClick={() => setCheckOpen(true)}>{checkin ? "Update check-in" : "Check in"}<ArrowUpRight size={17} /></button></div>
+        <div className="clay-companion-art"><Companion mood={mood} /></div>
       </section>
       <div className="clay-day-pills"><span><ListTodo size={14} />{dueTasks} {dueTasks === 1 ? "task" : "tasks"} for today</span><span><Sun size={14} />{done} of {state.habits.length} habits</span><span><Flame size={14} />{run} day streak</span></div>
-      <TaskPreview />
+      <section className="ember-card rounded-3xl p-4">
+        <SectionLabel>Your daily rituals</SectionLabel>
+        <p className="ember-label mt-2 tabular-nums">
+          {run === 0 ? "No streak yet" : run === 1 ? "1-day streak" : <><CountUp value={run} />-day streak</>}
+        </p>
+        <ul className="mt-2 flex flex-col">
+          {state.habits.map((habit) => {
+            const Icon = ICONS[habit.icon] ?? Flame;
+            const value = habitValue(state.habitLogs, habit.id, today);
+            const complete = value >= habit.target;
+            if (habit.kind === "check") {
+              return (
+                <li key={habit.id} className="border-t border-border">
+                  <button
+                    type="button"
+                    onClick={() => state.setHabitValue(habit.id, today, complete ? 0 : habit.target)}
+                    className={cn(
+                      "press flex h-14 w-full items-center gap-3 text-left",
+                      complete ? "text-primary" : "text-fg",
+                    )}
+                  >
+                    <Icon className={cn("size-5", complete ? "text-primary" : "text-muted")} strokeWidth={1.75} />
+                    <span className="flex-1 text-sm">{habit.name}</span>
+                    <span className="text-xs text-faint">{complete ? "Done" : "Open"}</span>
+                  </button>
+                </li>
+              );
+            }
+            return (
+              <li key={habit.id} className="flex items-center gap-2 border-t border-border py-2">
+                <Icon className={cn("size-5 shrink-0", complete ? "text-primary" : "text-muted")} strokeWidth={1.75} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm">{habit.name}</p>
+                  <p className="text-xs text-faint tabular-nums">
+                    {habit.step >= 100 ? value.toLocaleString("en-US") : value}
+                    {habit.unit ? ` ${habit.unit}` : ""} · {habit.target.toLocaleString("en-US")}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label={`Decrease ${habit.name}`}
+                  onClick={() => state.setHabitValue(habit.id, today, value - habit.step)}
+                  className="press flex size-11 items-center justify-center rounded-full bg-raised text-lg text-fg"
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Increase ${habit.name}`}
+                  onClick={() => state.setHabitValue(habit.id, today, value + habit.step)}
+                  className="press flex size-11 items-center justify-center rounded-full bg-raised text-lg text-fg"
+                >
+                  +
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
+      <SectionLabel>Your health at a glance</SectionLabel>
       <div className="ember-hero">
       <Dial
         size={148}
@@ -108,7 +172,6 @@ export function Today() {
       </div>
 
       <FirstRun />
-      <RecoveryNote />
 
       <p className="text-muted">
         {dayLine({
@@ -220,66 +283,6 @@ export function Today() {
       </div>
 
       <Slate today={today} />
-
-      <section className="ember-card rounded-3xl p-4">
-        <SectionLabel>Your daily rituals</SectionLabel>
-        <p className="ember-label mt-2 tabular-nums">
-          {run === 0 ? "No streak yet" : run === 1 ? "1-day streak" : <><CountUp value={run} />-day streak</>}
-        </p>
-        <ul className="mt-2 flex flex-col">
-          {state.habits.map((habit) => {
-            const Icon = ICONS[habit.icon] ?? Flame;
-            const value = habitValue(state.habitLogs, habit.id, today);
-            const complete = value >= habit.target;
-            if (habit.kind === "check") {
-              return (
-                <li key={habit.id} className="border-t border-border">
-                  <button
-                    type="button"
-                    onClick={() => state.setHabitValue(habit.id, today, complete ? 0 : habit.target)}
-                    className={cn(
-                      "press flex h-14 w-full items-center gap-3 text-left",
-                      complete ? "text-primary" : "text-fg",
-                    )}
-                  >
-                    <Icon className={cn("size-5", complete ? "text-primary" : "text-muted")} strokeWidth={1.75} />
-                    <span className="flex-1 text-sm">{habit.name}</span>
-                    <span className="text-xs text-faint">{complete ? "Done" : "Open"}</span>
-                  </button>
-                </li>
-              );
-            }
-            return (
-              <li key={habit.id} className="flex items-center gap-2 border-t border-border py-2">
-                <Icon className={cn("size-5 shrink-0", complete ? "text-primary" : "text-muted")} strokeWidth={1.75} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm">{habit.name}</p>
-                  <p className="text-xs text-faint tabular-nums">
-                    {habit.step >= 100 ? value.toLocaleString("en-US") : value}
-                    {habit.unit ? ` ${habit.unit}` : ""} · {habit.target.toLocaleString("en-US")}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  aria-label={`Decrease ${habit.name}`}
-                  onClick={() => state.setHabitValue(habit.id, today, value - habit.step)}
-                  className="press flex size-11 items-center justify-center rounded-full bg-raised text-lg text-fg"
-                >
-                  −
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Increase ${habit.name}`}
-                  onClick={() => state.setHabitValue(habit.id, today, value + habit.step)}
-                  className="press flex size-11 items-center justify-center rounded-full bg-raised text-lg text-fg"
-                >
-                  +
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
 
       <CheckInSheet open={checkOpen} onClose={() => setCheckOpen(false)} />
       <BodySheet open={bodyOpen} onClose={() => setBodyOpen(false)} />
@@ -516,4 +519,17 @@ function Slate({ today }: { today: string }) {
       </Card>
     </div>
   );
+}
+
+function DailyEssentials() {
+  const state = useEmber();
+  const focus = useFocusSnapshot();
+  const today = dayKey(new Date());
+  const water = state.habits.find((h) => h.id === "water");
+  const value = water ? habitValue(state.habitLogs, water.id, today) : 0;
+  const seconds = focus ? Math.max(0, Math.ceil((focus.endsAt - Date.now()) / 1000)) : 0;
+  return <section className="daily-essentials" aria-label="Daily essentials">
+    <button type="button" onClick={openFocus}><BookOpen size={19} /><span><strong>{focus ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2,"0")} remaining` : "Make room to focus"}</strong><small>{focus ? focus.title : "Open your focus timer"}</small></span><ArrowUpRight size={16} /></button>
+    {water ? <button type="button" disabled={value >= water.target} onClick={() => state.setHabitValue(water.id, today, Math.min(water.target, value + water.step))}><Droplets size={19} /><span><strong>{value >= water.target ? "Water goal reached" : "A sip of water"}</strong><small>{value}/{water.target}{water.unit ? ` ${water.unit}` : ""} · {value >= water.target ? "Nice work" : "Tap to add"}</small></span>{value >= water.target ? <Check size={16} /> : <span aria-hidden="true">+</span>}</button> : <button type="button" onClick={() => state.setTab("fuel")}><Droplets size={19} /><span><strong>A little nourishment</strong><small>Open your food log</small></span><ArrowUpRight size={16}/></button>}
+  </section>;
 }

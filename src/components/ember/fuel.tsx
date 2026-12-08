@@ -49,10 +49,10 @@ export function Fuel() {
   };
 
   return (
-    <div className="flex flex-col gap-6 px-4 pt-6 pb-8">
-      <header className="flex items-end justify-between gap-3">
+    <div className="clay-section clay-fuel flex flex-col gap-6 px-4 pt-6 pb-8">
+      <header className="clay-section-heading flex items-end justify-between gap-3">
         <div>
-          <h1>Fuel</h1>
+          <h1>Fuel</h1><p>A little nourishment, throughout your day.</p>
           <p className="ember-label mt-1">{date === today ? formatDay(date, "long") : formatDay(date, "short")}</p>
         </div>
         <div className="flex gap-1">
@@ -86,10 +86,10 @@ export function Fuel() {
         label={`${Math.max(0, targets.kcal - macros.kcal)} kilocalories remaining of ${targets.kcal}`}
       />
       </div>
-      <div className="grid grid-cols-3 gap-2">
-        <Dial size={104} rings={[{ pct: targets.protein > 0 ? macros.protein / targets.protein : 0, color: "var(--color-fuel)" }]} value={macros.protein} unit="g" caption="Protein" label={`Protein ${macros.protein} of ${targets.protein} grams`} />
-        <Dial size={104} rings={[{ pct: targets.carbs > 0 ? macros.carbs / targets.carbs : 0, color: "var(--color-warm)" }]} value={macros.carbs} unit="g" caption="Carbs" label={`Carbs ${macros.carbs} of ${targets.carbs} grams`} />
-        <Dial size={104} rings={[{ pct: targets.fat > 0 ? macros.fat / targets.fat : 0, color: "var(--color-move)" }]} value={macros.fat} unit="g" caption="Fat" label={`Fat ${macros.fat} of ${targets.fat} grams`} />
+      <div className="clay-macros grid grid-cols-3 gap-2">
+        <Dial size={84} rings={[{ pct: targets.protein > 0 ? macros.protein / targets.protein : 0, color: "var(--color-fuel)" }]} value={macros.protein} unit="g" caption="Protein" label={`Protein ${macros.protein} of ${targets.protein} grams`} />
+        <Dial size={84} rings={[{ pct: targets.carbs > 0 ? macros.carbs / targets.carbs : 0, color: "var(--color-warm)" }]} value={macros.carbs} unit="g" caption="Carbs" label={`Carbs ${macros.carbs} of ${targets.carbs} grams`} />
+        <Dial size={84} rings={[{ pct: targets.fat > 0 ? macros.fat / targets.fat : 0, color: "var(--color-move)" }]} value={macros.fat} unit="g" caption="Fat" label={`Fat ${macros.fat} of ${targets.fat} grams`} />
       </div>
 
       <div>
