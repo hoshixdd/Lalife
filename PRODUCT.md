@@ -11,7 +11,7 @@ A personal daily companion for tasks, fitness, food, habits, and study. The user
 React and TanStack Start with Zustand browser persistence. Preserve the existing ember-v1 storage and existing logs. No accounts or shared database. Include tasks in backups. Keep existing fitness and study workflows working.
 
 ## Brand Commitments
-Lalife is the repository name; Ember remains the existing in-app identity. Preserve the incumbent warm palette, mobile companion layout, typography, and controls during this feature addition.
+Lalife is the repository name; Ember remains the existing in-app identity. Use warm ivory, sage, apricot, and lavender with dimensional clay controls, calm wellness hierarchy, clean iOS-inspired typography, and crisp line icons. The Samoyed is the sole character.
 
 ## Open Decisions
-No rename or visual redesign was requested. The user chose to keep data private with no accounts and use backup sharing for device transfers. Implement task calendars, time blocks, custom lists, ordering, bulk actions, focus history, recurring-task controls, and reminders checked while the app is open. Closed-app push alerts and online sync remain outside this scope.
+The user approved a redesign blending soft clay, Oyasumi, and Gentler Streak references. No rename was requested. The user chose to keep data private with no accounts and use backup sharing for device transfers. Implement task calendars, time blocks, custom lists, ordering, bulk actions, focus history, recurring-task controls, and reminders checked while the app is open. Closed-app push alerts and online sync remain outside this scope.

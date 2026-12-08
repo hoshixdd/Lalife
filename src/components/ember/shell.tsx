@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { ListTodo, CircleUser, Dumbbell, GraduationCap, Plus, Sun, Utensils } from "lucide-react";
+import { ListTodo, CircleUser, Dumbbell, GraduationCap, Plus, Sun, Utensils, Heart, ShieldCheck, Sparkles, ArrowUpRight } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { bootDate, enableLocalClock } from "@/lib/ember/clock";
-import { dayKey, formatClock, hourOf, trimNum } from "@/lib/ember/dates";
-import { activeWorkout, checkinOn, getProgram, macrosFor, nextDay, readiness, streak } from "@/lib/ember/metrics";
+import { dayKey, formatClock, trimNum } from "@/lib/ember/dates";
+import { activeWorkout, getProgram, macrosFor, nextDay, streak } from "@/lib/ember/metrics";
 import { displayDistance, distanceUnit, weekActual } from "@/lib/ember/world";
-import { NowProvider, useNow } from "@/lib/ember/now";
+import { NowProvider } from "@/lib/ember/now";
 import { useEmber } from "@/lib/ember/store";
 import type { Tab } from "@/lib/ember/types";
 import { cn } from "@/lib/cn";
@@ -71,7 +71,8 @@ export function Shell() {
       <Toaster
         theme={theme}
         position="bottom-center"
-        offset={88}
+        offset={100}
+        mobileOffset={100}
         toastOptions={{
           style: {
             background: "var(--color-surface)",
@@ -103,43 +104,34 @@ function screenTitle(tab: Tab) {
 function Frame() {
   return (
     <div className="ember-frame bg-canvas text-fg">
-      <aside className="hidden h-dvh flex-col justify-end px-12 pb-16 lg:flex">
-        <p className="ember-label">Pocket companion</p>
-        <p className="mt-4 font-display text-6xl leading-none font-bold">Ember</p>
-        <p className="mt-4 max-w-sm text-muted">Daily tasks, lifting, miles, meals, and a little room to focus.</p>
-      </aside>
-      <div className="ember-phone relative lg:border-x lg:border-border">
+      <DesktopRail />
+      <div className="ember-phone relative">
         <div className="ember-mesh" aria-hidden="true">
           <span className="ember-noise" />
         </div>
-        <svg className="pointer-events-none absolute size-0" aria-hidden="true">
-          <filter id="lg" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-            <feImage id="lg-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="44" xChannelSelector="R" yChannelSelector="G" result="dr" />
-            <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="52" xChannelSelector="R" yChannelSelector="G" result="dg" />
-            <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="60" xChannelSelector="R" yChannelSelector="G" result="db" />
-            <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
-            <feBlend in="r" in2="g" mode="screen" result="rg" />
-            <feBlend in="rg" in2="b" mode="screen" result="refr" />
-            <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="bump" />
-            <feSpecularLighting in="bump" surfaceScale="8" specularConstant="1.2" specularExponent="22" lightingColor="#fff" result="spec">
-              <fePointLight id="lg-light" x="120" y="-30" z="120" />
-            </feSpecularLighting>
-            <feComposite in="spec" in2="SourceAlpha" operator="in" result="rim" />
-            <feComposite in="refr" in2="rim" operator="arithmetic" k1="0" k2="1" k3="0.7" k4="0" />
-          </filter>
-        </svg>
+
         <Phone />
         <Burst />
         <div id="ember-sheet-root" className="pointer-events-none absolute inset-0 z-40" />
       </div>
       <SideStats />
       <RestWatcher />
-      <Ambient />
+
     </div>
   );
+}
+
+function DesktopRail() {
+  const tab = useEmber((s) => s.tab);
+  const setTab = useEmber((s) => s.setTab);
+  const name = useEmber((s) => s.profile.name);
+  return <aside className="clay-rail">
+    <div className="clay-brand"><span className="clay-brand-mark"><Sparkles size={25} strokeWidth={1.6} /></span><div><strong>Ember</strong><span>A little everyday care</span></div></div>
+    <nav aria-label="Sections" role="tablist" className="clay-side-nav">{NAV.map((item) => { const Icon = item.icon; const active = item.id === "train" ? inTrain(tab) : tab === item.id; return <button key={item.id} type="button" role="tab" aria-label={item.label} aria-selected={active} onClick={() => setTab(item.id)}><span className="clay-nav-icon"><Icon size={20} strokeWidth={1.7} /></span><span>{item.label}</span>{active && <span className="clay-nav-dot" />}</button>; })}</nav>
+    <div className="clay-rail-note"><Heart size={18} /><p>Good days start<br />with small things.</p></div>
+    <button type="button" className="clay-profile" onClick={() => setTab("you")}><span className="clay-avatar">{(name.trim()[0] || "Y").toUpperCase()}</span><span><strong>{name || "Your space"}</strong><small>Make yourself at home</small></span><ArrowUpRight size={15} /></button>
+    <p className="clay-local-note"><ShieldCheck size={13} />Private, on this device</p>
+  </aside>;
 }
 
 function Phone() {
@@ -203,6 +195,7 @@ function Phone() {
 
   return (
     <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+      <header className="clay-appbar"><p><Heart size={15} /> A little progress, a little peace.</p><span><ShieldCheck size={14} /> Saved on this device</span></header>
       {scrolled && (
         <div className="ember-inline-title">
           <span className="glass glass-thick">{screenTitle(tab)}</span>
@@ -210,7 +203,7 @@ function Phone() {
       )}
       <main
         ref={scroller}
-        className="safe-top min-h-0 flex-1 overflow-y-auto pb-36"
+        className="clay-scroller safe-top min-h-0 flex-1 overflow-y-auto pb-36"
         onScroll={(e) => {
           const y = e.currentTarget.scrollTop;
           setScrolled(y > 76);
@@ -409,7 +402,6 @@ function upcomingDay(workouts: ReturnType<typeof useEmber.getState>["workouts"],
 }
 
 function Nav({ compact }: { compact: boolean }) {
-  useGlassLens();
   const tab = useEmber((s) => s.tab);
   const setTab = useEmber((s) => s.setTab);
   const training = useEmber((s) => s.workouts.some((w) => !w.finishedAt));
@@ -485,8 +477,9 @@ function SideStats() {
   const foot = weekActual(activities, workouts, today).runM;
 
   return (
-    <aside className="hidden h-dvh flex-col justify-end px-12 pb-16 lg:flex">
-      <dl className="flex max-w-xs flex-col gap-5">
+    <aside className="clay-insights">
+      <header><span className="clay-small-icon"><Sun size={20} /></span><h2>Your rhythm</h2><p>Every small step adds up.</p></header>
+      <dl className="clay-rhythm">
         <div>
           <dt className="text-xs tracking-widest text-faint uppercase">Streak</dt>
           <dd className="font-display text-4xl tabular-nums">
@@ -514,197 +507,9 @@ function SideStats() {
           </dd>
         </div>
       </dl>
+      <div className="clay-side-companion"><img src="/clay/samoyed.png" alt="" width="180" height="180" /><p>Here for the little wins.</p><span>One day at a time.</span></div>
     </aside>
   );
-}
-
-function Ambient() {
-  const now = useNow();
-  const checkins = useEmber((s) => s.checkins);
-  useEffect(() => {
-    const today = dayKey(now);
-    const checkin = checkinOn(checkins, today);
-    const score = checkin ? readiness(checkin) : 62;
-    const hour = hourOf(now);
-    const readinessHue = 250 + (38 - 250) * (Math.max(0, Math.min(100, score)) / 100);
-    const tod = hour < 5 || hour >= 22 ? 285 : hour < 11 ? 78 : hour < 17 ? 190 : 350;
-    const hue = readinessHue * 0.62 + tod * 0.38;
-    const tint = `oklch(0.66 0.16 ${hue.toFixed(1)})`;
-    document.querySelectorAll(".ember-phone").forEach((el) => {
-      if (el instanceof HTMLElement) el.style.setProperty("--tint", tint);
-    });
-  }, [now, checkins]);
-  return null;
-}
-
-function useGlassLens() {
-  useEffect(() => {
-    const bar = document.querySelector(".ember-tabbar");
-    if (!(bar instanceof HTMLElement)) return;
-    const ua = navigator as Navigator & {
-      userAgentData?: { brands?: { brand: string }[] };
-      deviceMemory?: number;
-      connection?: { saveData?: boolean };
-    };
-    const brands = ua.userAgentData?.brands ?? [];
-    const chromium =
-      brands.some((b) => b.brand === "Chromium" || b.brand === "Google Chrome" || b.brand === "HeadlessChrome") ||
-      (brands.length === 0 && /Chrome|Chromium/.test(navigator.userAgent) && !/Firefox|Edg\//.test(navigator.userAgent));
-    const low =
-      window.matchMedia("(prefers-reduced-transparency: reduce)").matches ||
-      window.matchMedia("(prefers-contrast: more)").matches ||
-      (ua.deviceMemory != null && ua.deviceMemory < 4) ||
-      Boolean(ua.connection?.saveData);
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    let raf = 0;
-    const onPointer = (e: PointerEvent) => {
-      if (reducedMotion) return;
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const rect = bar.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const px = (e.clientX - rect.left) / rect.width;
-        const py = (e.clientY - rect.top) / rect.height;
-        bar.style.setProperty("--mx", `${Math.round(px * 100)}%`);
-        bar.style.setProperty("--my", `${Math.round(py * 100)}%`);
-        const light = document.getElementById("lg-light");
-        if (light && chromium && !low) {
-          light.setAttribute("x", String(Math.round(rect.width * px)));
-          light.setAttribute("y", String(Math.round(rect.height * py - 30)));
-        }
-      });
-    };
-    window.addEventListener("pointermove", onPointer, { passive: true });
-
-    let orientOn = false;
-    const onOrient = (event: DeviceOrientationEvent) => {
-      if (reducedMotion || event.gamma == null || event.beta == null) return;
-      if (!window.matchMedia("(pointer: coarse)").matches) return;
-      const px = 0.5 + Math.max(-1, Math.min(1, event.gamma / 28)) * 0.32;
-      const py = 0.45 + Math.max(-1, Math.min(1, (event.beta - 40) / 36)) * 0.28;
-      bar.style.setProperty("--mx", `${Math.round(px * 100)}%`);
-      bar.style.setProperty("--my", `${Math.round(py * 100)}%`);
-      const light = document.getElementById("lg-light");
-      const rect = bar.getBoundingClientRect();
-      if (light && chromium && !low && rect.width) {
-        light.setAttribute("x", String(Math.round(rect.width * px)));
-        light.setAttribute("y", String(Math.round(rect.height * py - 30)));
-      }
-    };
-    const armOrient = () => {
-      if (orientOn) return;
-      orientOn = true;
-      window.addEventListener("deviceorientation", onOrient);
-    };
-    const Orientation = DeviceOrientationEvent as typeof DeviceOrientationEvent & {
-      requestPermission?: () => Promise<PermissionState>;
-    };
-    const askTilt = () => {
-      if (typeof Orientation.requestPermission === "function") {
-        void Orientation.requestPermission()
-          .then((state) => {
-            if (state === "granted") armOrient();
-          })
-          .catch(() => {});
-      }
-      window.removeEventListener("pointerdown", askTilt);
-    };
-    if (typeof Orientation.requestPermission === "function") {
-      window.addEventListener("pointerdown", askTilt);
-    } else {
-      armOrient();
-    }
-
-    let timer = 0;
-    let ro: ResizeObserver | null = null;
-    if (chromium && !low) {
-      const paint = () => {
-        const rect = bar.getBoundingClientRect();
-        const w = Math.max(2, Math.round(rect.width));
-        const h = Math.max(2, Math.round(rect.height));
-        const url = displacementMap(w, h, h / 2, 22);
-        const map = document.getElementById("lg-map");
-        if (map) {
-          map.setAttribute("href", url);
-          map.setAttribute("width", String(w));
-          map.setAttribute("height", String(h));
-        }
-        bar.classList.add("is-refracting");
-      };
-      paint();
-      ro = new ResizeObserver(() => {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(paint, 120);
-      });
-      ro.observe(bar);
-    }
-
-    return () => {
-      window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("pointerdown", askTilt);
-      window.removeEventListener("deviceorientation", onOrient);
-      window.clearTimeout(timer);
-      ro?.disconnect();
-      if (raf) cancelAnimationFrame(raf);
-      bar.classList.remove("is-refracting");
-    };
-  }, []);
-}
-
-function displacementMap(w: number, h: number, radius: number, bezel: number) {
-  const max = 180;
-  const scale = Math.min(1, max / Math.max(w, h));
-  const cw = Math.max(2, Math.round(w * scale));
-  const ch = Math.max(2, Math.round(h * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = cw;
-  canvas.height = ch;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return "";
-  const img = ctx.createImageData(cw, ch);
-  const rad = Math.min(radius * (ch / h), Math.min(cw, ch) / 2);
-  const bez = Math.max(4, bezel * (ch / h));
-  const hw = cw / 2;
-  const hh = ch / 2;
-  for (let y = 0; y < ch; y++) {
-    for (let x = 0; x < cw; x++) {
-      const px = x + 0.5 - hw;
-      const py = y + 0.5 - hh;
-      const qx = Math.abs(px) - (hw - rad);
-      const qy = Math.abs(py) - (hh - rad);
-      const ox = Math.max(qx, 0);
-      const oy = Math.max(qy, 0);
-      const sd = Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - rad;
-      const dist = -sd;
-      let dx = 0;
-      let dy = 0;
-      if (dist > 0 && dist < bez) {
-        const t = (1 - dist / bez) ** 2;
-        let nx = 0;
-        let ny = 0;
-        if (ox > 0 || oy > 0) {
-          const len = Math.hypot(ox, oy) || 1;
-          nx = (ox / len) * Math.sign(px || 1);
-          ny = (oy / len) * Math.sign(py || 1);
-        } else if (qx > qy) {
-          nx = Math.sign(px || 1);
-        } else {
-          ny = Math.sign(py || 1);
-        }
-        dx = -nx * t * 90;
-        dy = -ny * t * 90;
-      }
-      const i = (y * cw + x) * 4;
-      img.data[i] = Math.max(0, Math.min(255, 128 + dx));
-      img.data[i + 1] = Math.max(0, Math.min(255, 128 + dy));
-      img.data[i + 2] = 128;
-      img.data[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  return canvas.toDataURL();
 }
 
 function RestWatcher() {

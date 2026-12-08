@@ -190,13 +190,13 @@ export function TaskHub() {
   }
   return (
     <div className="life-tasks flex flex-col gap-6 px-4 pt-6 pb-8">
-      <header>
-        <h1>Tasks</h1>
+      <header className="clay-tasks-header">
+        <div><h1>Tasks</h1>
         <p className="mt-2 text-muted">A lighter head. A clearer day.</p>
         <p className="mt-3 text-sm text-muted" role="status">
           {pending.filter((t) => t.due && t.due <= today).length} due today · {doneToday} completed
           today
-        </p>
+        </p></div><div className="clay-task-art"><img src="/clay/samoyed.png" alt="" width="136" height="136" /><span>A little at a time.</span></div>
       </header>
       <form
         className="task-capture"

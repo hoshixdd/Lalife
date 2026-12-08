@@ -407,7 +407,7 @@ function ThemeRow() {
     } catch {
       /* private mode */
     }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#110907" : "#FBF6EE");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#18251F" : "#F6F4EF");
   };
   return (
     <div className="ember-card flex items-center justify-between gap-3 rounded-3xl px-4 py-3">

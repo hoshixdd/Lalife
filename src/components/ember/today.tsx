@@ -1,6 +1,6 @@
 import { TaskPreview } from "./tasks";
 import { useState } from "react";
-import { Activity, BookOpen, Droplets, Flame, Footprints, Moon, Sun } from "lucide-react";
+import { Activity, BookOpen, Droplets, Flame, Footprints, Moon, Sun, Heart, ArrowUpRight, Check, ListTodo } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { dayKey, formatDay, greeting, hourOf, trimNum, weekdayLetter } from "@/lib/ember/dates";
 import { useNow } from "@/lib/ember/now";
@@ -76,23 +76,21 @@ export function Today() {
   const habitR = state.habits.length > 0 ? done / state.habits.length : 0;
   const weekHits = days.filter((d) => dayTrained(state.workouts, d)).length;
 
+  const dueTasks = state.tasks.filter((t) => !t.completedAt && t.due && t.due <= today).length;
+
   return (
-    <div className="flex flex-col gap-6 px-4 pt-6 pb-8">
-      <header className="flex flex-col gap-5">
-        <div>
-          <h1>Today</h1>
-          <p className="ember-label">{formatDay(today, "long")}</p>
-        </div>
-        <div>
-          <p className="text-[1.0625rem] leading-snug">{hello}</p>
-          <p className="mt-2 leading-snug text-muted">{state.profile.intention}</p>
-        </div>
-      </header>
+    <div className="clay-today flex flex-col gap-6 px-4 pt-6 pb-8">
+      <header className="clay-today-header"><div><p className="clay-date"><Sun size={15} />{formatDay(today, "long")}</p><h1>{hello}</h1><p>Let’s make a little room for you.</p></div><button type="button" className="clay-avatar clay-mobile-profile" aria-label="Open your profile" onClick={() => state.setTab("you")}>{(name[0] || "Y").toUpperCase()}</button></header>
+      <section className="clay-welcome" aria-label="Your daily companion">
+        <div className="clay-welcome-copy"><span className="clay-gentle-tag"><Heart size={13} />At your own pace</span><h2>A little care.<br />A brighter day.</h2><p>{checkin ? "Your check-in is saved. Choose what feels right for today." : "Take a breath and check in. How are you feeling today?"}</p><button type="button" className="clay-primary-button" onClick={() => setCheckOpen(true)}>{checkin ? "Update check-in" : "Check in"}<ArrowUpRight size={17} /></button></div>
+        <div className="clay-companion-art"><img src="/clay/samoyed.png" alt="A smiling soft clay Samoyed, your daily companion" width="420" height="420" fetchPriority="high" /><span className="clay-art-note"><Check size={12} />You’re doing just fine.</span></div>
+      </section>
+      <div className="clay-day-pills"><span><ListTodo size={14} />{dueTasks} {dueTasks === 1 ? "task" : "tasks"} for today</span><span><Sun size={14} />{done} of {state.habits.length} habits</span><span><Flame size={14} />{run} day streak</span></div>
       <TaskPreview />
 
       <div className="ember-hero">
       <Dial
-        size={248}
+        size={148}
         rings={[
           { pct: weekHits / 7, color: "var(--color-move)" },
           { pct: proteinRatio, color: "var(--color-fuel)" },
@@ -224,7 +222,7 @@ export function Today() {
       <Slate today={today} />
 
       <section className="ember-card rounded-3xl p-4">
-        <SectionLabel>The rest of the day</SectionLabel>
+        <SectionLabel>Your daily rituals</SectionLabel>
         <p className="ember-label mt-2 tabular-nums">
           {run === 0 ? "No streak yet" : run === 1 ? "1-day streak" : <><CountUp value={run} />-day streak</>}
         </p>
