@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   cleanDayPlans,
   planTasks,
+  suggestPriorities,
+  findPlanSpace,
   weeklyRecap,
   companionProgress,
   searchLife,
@@ -31,6 +33,95 @@ const base = {
   habitLogs: [],
   usingSample: false,
 };
+test("priority suggestions keep choices and completed picks, order due dates, and leave future tasks alone", () => {
+  const tasks = [
+    task("future", { due: "2026-12-09", priority: "high" }),
+    task("any", { due: "", priority: "high" }),
+    task("today"),
+    task("old", { due: "2026-12-01" }),
+    task("done", { completedAt: noon(8) }),
+    task("chosen", { due: "2026-12-10" }),
+  ];
+  assert.deepEqual(suggestPriorities(tasks, "2026-12-08", ["chosen"]), ["chosen", "old", "today"]);
+  assert.deepEqual(suggestPriorities(tasks, "2026-12-08", ["done", "old"]), [
+    "done",
+    "old",
+    "today",
+  ]);
+  assert.deepEqual(suggestPriorities(tasks, "2026-12-08", []), ["old", "today", "any"]);
+  assert.deepEqual(suggestPriorities(tasks, "invalid", []), []);
+  assert.equal(tasks[0].due, "2026-12-09");
+});
+test("space finder avoids all existing blocks, preserves chosen times and recurring defaults without mutation", () => {
+  const tasks = [
+    task("meeting", { dueTime: "09:00", durationMin: 60 }),
+    task("done", { dueTime: "10:30", durationMin: 30, completedAt: noon(8) }),
+    task("pinned", { dueTime: "11:30", durationMin: 30 }),
+    task("walk", { repeat: "daily", due: "2026-12-07" }),
+    task("read"),
+  ];
+  const slots = {
+    pinned: { time: "11:30", minutes: 30 },
+    walk: { time: "", minutes: 20 },
+    read: { time: "", minutes: 30 },
+  };
+  const before = structuredClone({ tasks, slots });
+  const result = findPlanSpace(tasks, "2026-12-08", ["pinned", "walk", "read"], slots, {
+    start: "09:00",
+    end: "14:00",
+    gap: 10,
+  });
+  assert.deepEqual(result.added, ["walk", "read"]);
+  assert.equal(result.slots.walk.time, "12:10");
+  assert.equal(result.slots.read.time, "12:40");
+  assert.deepEqual({ tasks, slots }, before);
+  assert.equal(result.slots.pinned.time, "11:30");
+  const saved = planTasks(tasks, "2026-12-08", ["pinned", "walk", "read"], result.slots);
+  assert.equal(saved.tasks.find((t) => t.id === "walk").recurrenceBase.due, "2026-12-07");
+});
+test("space finder tries alternate task orders to use fragmented time", () => {
+  const tasks = [
+    task("short"),
+    task("long", { durationMin: 60 }),
+    task("block", { dueTime: "10:00", durationMin: 30 }),
+  ];
+  const result = findPlanSpace(
+    tasks,
+    "2026-12-08",
+    ["short", "long"],
+    {},
+    { start: "09:00", end: "11:00", gap: 0 },
+  );
+  assert.equal(result.slots.long.time, "09:00");
+  assert.equal(result.slots.short.time, "10:30");
+});
+test("space finder fails atomically, validates its window and never changes already timed priorities", () => {
+  const tasks = [task("a"), task("b")],
+    slots = { a: { time: "", minutes: 60 }, b: { time: "10:00", minutes: 30 } };
+  assert.ok(
+    findPlanSpace(tasks, "2026-12-08", ["a", "b"], slots, { start: "09:00", end: "10:00", gap: 10 })
+      .error,
+  );
+  assert.equal(slots.a.time, "");
+  for (const window of [
+    { start: "12:00", end: "09:00", gap: 0 },
+    { start: "24:00", end: "09:00", gap: 0 },
+    { start: "09:00", end: "18:00", gap: -1 },
+  ])
+    assert.ok(findPlanSpace(tasks, "2026-12-08", ["a"], slots, window).error);
+  assert.deepEqual(
+    findPlanSpace(tasks, "2026-12-08", ["b"], slots, { start: "09:00", end: "18:00", gap: 10 })
+      .added,
+    [],
+  );
+  assert.ok(
+    findPlanSpace(tasks, "2026-12-08", ["missing"], slots, {
+      start: "09:00",
+      end: "18:00",
+      gap: 10,
+    }).error,
+  );
+});
 test("day-plan imports validate dates, deduplicate picks and preserve latest date entry", () => {
   assert.deepEqual(
     cleanDayPlans([

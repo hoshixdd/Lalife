@@ -43,6 +43,27 @@ function inTrain(tab: Tab) {
 
 export function Shell() {
   const [now, setNow] = useState(() => bootDate());
+  useEffect(() => {
+    const navigateTabs = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+          !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+      const current = event.target;
+      if (!(current instanceof HTMLElement) || current.getAttribute("role") !== "tab") return;
+      const list = current.closest('[role="tablist"]');
+      if (!list || current.closest("[inert]")) return;
+      const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+        .filter((tab) => !tab.disabled && tab.getAttribute("aria-disabled") !== "true" && tab.getClientRects().length > 0);
+      const index = tabs.indexOf(current as HTMLButtonElement);
+      if (index < 0) return;
+      const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 :
+        (index + (["ArrowLeft", "ArrowUp"].includes(event.key) ? -1 : 1) + tabs.length) % tabs.length;
+      event.preventDefault();
+      tabs[next].focus();
+      tabs[next].click();
+    };
+    document.addEventListener("keydown", navigateTabs);
+    return () => document.removeEventListener("keydown", navigateTabs);
+  }, []);
   const [dialogOpen, setDialogOpen] = useState(false);
   useEffect(() => {
     const read = () => setDialogOpen(Boolean(document.querySelector('[role="dialog"]')));

@@ -4,6 +4,94 @@ import type { DataSlice, Tab } from "./types.ts";
 export type DayPlan = { date: string; picks: string[] };
 export type TimeSlot = { time: string; minutes: number };
 
+/** Fill empty priority slots; never pull a future task forward or replace a choice. */
+export function suggestPriorities(tasks: LifeTask[], date: string, picks: string[]) {
+  if (!validTaskDate(date)) return [];
+  const kept = [...new Set(picks)]
+    .filter((id) => tasks.some((t) => t.id === id && (!t.completedAt || t.due === date)))
+    .slice(0, 3);
+  const candidates = tasks
+    .filter(
+      (t) => !t.completedAt && !t.skipped && !kept.includes(t.id) && (!t.due || t.due <= date),
+    )
+    .sort(
+      (a, b) =>
+        Number(Boolean(b.due)) - Number(Boolean(a.due)) ||
+        (a.due || "9999").localeCompare(b.due || "9999") ||
+        Number(b.priority === "high") - Number(a.priority === "high") ||
+        (a.order ?? 0) - (b.order ?? 0) ||
+        a.id.localeCompare(b.id),
+    );
+  return [...kept, ...candidates.slice(0, 3 - kept.length).map((t) => t.id)];
+}
+
+const clockMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+const clockString = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+/** A draft only: keep timed blocks, fit blank times around them, or return no changes. */
+export function findPlanSpace(
+  tasks: LifeTask[],
+  date: string,
+  picks: string[],
+  slots: Record<string, TimeSlot>,
+  window: { start: string; end: string; gap: number },
+): { slots: Record<string, TimeSlot>; added: string[] } | { error: string } {
+  const draft = planTasks(tasks, date, picks, slots);
+  if (draft.error) return { error: draft.error };
+  if (
+    !validTaskTime(window.start) ||
+    !validTaskTime(window.end) ||
+    clockMinutes(window.start) >= clockMinutes(window.end) ||
+    ![0, 5, 10, 15].includes(window.gap)
+  )
+    return { error: "Choose a start before the end and a break of 0, 5, 10, or 15 minutes." };
+  const selected = draft.tasks!.filter((t) => picks.includes(t.id) && !t.completedAt);
+  if (!selected.length) return { error: "Choose an unfinished priority first." };
+  const untimed = selected.filter((t) => !t.dueTime);
+  if (!untimed.length) return { slots: { ...slots }, added: [] };
+  const occupied = draft
+    .tasks!.filter((t) => t.due === date && !t.skipped && t.dueTime && validTaskTime(t.dueTime))
+    .map((t) => ({
+      start: clockMinutes(t.dueTime!),
+      end: clockMinutes(t.dueTime!) + (t.durationMin ?? 30),
+    }));
+  const start = clockMinutes(window.start),
+    end = clockMinutes(window.end);
+  // At most three tasks: try each ordering so a short task cannot strand a longer one.
+  function fit(
+    remaining: LifeTask[],
+    blocks: typeof occupied,
+    result: Record<string, TimeSlot>,
+  ): Record<string, TimeSlot> | null {
+    if (!remaining.length) return result;
+    for (const task of remaining) {
+      const minutes = task.durationMin ?? 30;
+      let at = start;
+      for (const block of [...blocks].sort((a, b) => a.start - b.start)) {
+        if (block.end + window.gap <= at) continue;
+        if (at + minutes + window.gap <= block.start) break;
+        at = Math.max(at, block.end + window.gap);
+      }
+      if (at + minutes > end) continue;
+      const answer = fit(
+        remaining.filter((t) => t.id !== task.id),
+        [...blocks, { start: at, end: at + minutes }],
+        { ...result, [task.id]: { time: clockString(at), minutes } },
+      );
+      if (answer) return answer;
+    }
+    return null;
+  }
+  const result = fit(untimed, occupied, { ...slots });
+  return result
+    ? { slots: result, added: untimed.map((t) => t.id) }
+    : {
+        error:
+          "Couldn’t fit every priority. Widen the window, shorten a task, or reduce the break. Your times haven’t changed.",
+      };
+}
+
 export function cleanDayPlans(value: unknown): DayPlan[] {
   if (!Array.isArray(value)) return [];
   const rows = new Map<string, DayPlan>();
