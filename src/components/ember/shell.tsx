@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { CircleUser, Dumbbell, GraduationCap, Plus, Sun, Utensils } from "lucide-react";
+import { ListTodo, CircleUser, Dumbbell, GraduationCap, Plus, Sun, Utensils } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { bootDate, enableLocalClock } from "@/lib/ember/clock";
 import { dayKey, formatClock, hourOf, trimNum } from "@/lib/ember/dates";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { CountUp, Skeleton } from "./bits";
 import { Session } from "./session";
 import { RecordRun } from "./record";
+import { TaskHub } from "./tasks";
 import { Today } from "./today";
 import { Move } from "./move";
 import { Plan } from "./plan";
@@ -23,8 +24,9 @@ import { Burst } from "./burst";
 
 const Progress = lazy(() => import("./progress").then((m) => ({ default: m.Progress })));
 
-const NAV: { id: "today" | "train" | "study" | "fuel" | "you"; label: string; icon: typeof Sun }[] = [
+const NAV: { id: "today" | "tasks" | "train" | "study" | "fuel" | "you"; label: string; icon: typeof Sun }[] = [
   { id: "today", label: "Today", icon: Sun },
+  { id: "tasks", label: "Tasks", icon: ListTodo },
   { id: "train", label: "Train", icon: Dumbbell },
   { id: "study", label: "Study", icon: GraduationCap },
   { id: "fuel", label: "Fuel", icon: Utensils },
@@ -89,6 +91,7 @@ function pulse(ms: number) {
 
 function screenTitle(tab: Tab) {
   if (tab === "today") return "Today";
+  if (tab === "tasks") return "Tasks";
   if (tab === "study") return "Study";
   if (tab === "fuel") return "Fuel";
   if (tab === "you") return "You";
@@ -101,7 +104,7 @@ function Frame() {
       <aside className="hidden h-dvh flex-col justify-end px-12 pb-16 lg:flex">
         <p className="ember-label">Pocket companion</p>
         <p className="mt-4 font-display text-6xl leading-none font-bold">Ember</p>
-        <p className="mt-4 max-w-sm text-muted">Lifting, miles, meals, and a week written down before it happens.</p>
+        <p className="mt-4 max-w-sm text-muted">Daily tasks, lifting, miles, meals, and a little room to focus.</p>
       </aside>
       <div className="ember-phone relative lg:border-x lg:border-border">
         <div className="ember-mesh" aria-hidden="true">
@@ -243,6 +246,7 @@ function Phone() {
         <div hidden={tab !== "today"} inert={tab !== "today"}>
           <Today />
         </div>
+        <div hidden={tab !== "tasks"} inert={tab !== "tasks"}><TaskHub /></div>
         <div hidden={!inTrain(tab)} inert={!inTrain(tab)}>
           <TrainFrame tab={tab} />
         </div>
@@ -366,7 +370,7 @@ function Fab() {
   const openSession = useEmber((s) => s.openSession);
   const startWorkout = useEmber((s) => s.startWorkout);
   const active = workouts.find((w) => !w.finishedAt);
-  if (tab === "study" || tab === "you" || tab === "progress") return null;
+  if (tab === "tasks" || tab === "study" || tab === "you" || tab === "progress") return null;
   const label = tab === "fuel" ? "Log a meal" : tab === "move" ? "Log an effort" : active ? "Resume session" : "Start session";
   return (
     <button

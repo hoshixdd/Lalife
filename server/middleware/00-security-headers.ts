@@ -9,7 +9,7 @@ const SECURITY_HEADERS: Record<string, string> = {
     "object-src 'none'",
     "frame-ancestors 'self'",
     "form-action 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    "script-src 'self' 'unsafe-inline' https://grok.com",
     "style-src 'self' 'unsafe-inline' https://api.fontshare.com",
     "font-src 'self' https://cdn.fontshare.com data:",
     "img-src 'self' data: blob:",

@@ -1,3 +1,4 @@
+import { cleanTasks, toggleLifeTask, type LifeTask } from "./tasks";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { bootDate } from "./clock";
@@ -46,6 +47,10 @@ type Ui = {
 };
 
 type Actions = {
+  saveTask: (task: LifeTask) => void;
+  toggleTask: (id: string) => void;
+  removeTask: (id: string) => void;
+  restoreTask: (task: LifeTask) => void;
   setTab: (tab: Tab) => void;
   setStudyLens: (lens: StudyLens) => void;
   openSession: () => void;
@@ -148,6 +153,14 @@ export const useEmber = create<EmberState>()(
       rest: null,
       composer: null,
 
+      saveTask: (task) => {
+        const clean = cleanTasks([task])[0];
+        if (!clean) return;
+        set({ tasks: get().tasks.some((t) => t.id === clean.id) ? get().tasks.map((t) => t.id === clean.id ? clean : t) : [...get().tasks, clean] });
+      },
+      toggleTask: (id) => set({ tasks: toggleLifeTask(get().tasks, id, dayKey(), uid("task")) }),
+      removeTask: (id) => set({ tasks: get().tasks.filter((t) => t.id !== id) }),
+      restoreTask: (task) => { if (!get().tasks.some((t) => t.id === task.id)) set({ tasks: [...get().tasks, task] }); },
       setTab: (tab) => set({ tab, sessionOpen: false, recordOpen: false, recordSport: null }),
       setStudyLens: (studyLens) => set({ studyLens }),
       openSession: () => set({ sessionOpen: true, recordOpen: false, recordSport: null, tab: "train" }),
@@ -678,6 +691,7 @@ export const useEmber = create<EmberState>()(
       name: "ember-v1",
       skipHydration: true,
       partialize: (s) => ({
+        tasks: s.tasks,
         usingSample: s.usingSample,
         profile: s.profile,
         targets: s.targets,

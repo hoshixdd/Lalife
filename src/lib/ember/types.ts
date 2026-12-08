@@ -1,9 +1,10 @@
+import type { LifeTask } from "./tasks";
 export type Unit = "lb" | "kg";
 export type Goal = "strength" | "lean" | "endurance" | "consistency";
 export type Pattern = "push" | "pull" | "legs" | "core" | "conditioning";
 export type HabitIcon = "sun" | "droplets" | "footprints" | "book" | "moon" | "move" | "flame";
 export type MealSlot = "breakfast" | "lunch" | "dinner" | "snack";
-export type Tab = "today" | "move" | "train" | "plan" | "fuel" | "study" | "progress" | "you";
+export type Tab = "today" | "tasks" | "move" | "train" | "plan" | "fuel" | "study" | "progress" | "you";
 export type Sport = "run" | "ride" | "swim" | "hike" | "row" | "walk";
 export type PlanKind = "lift" | "endurance" | "rest";
 export type Phase = "base" | "build" | "peak" | "taper" | "recover";
@@ -266,6 +267,7 @@ export type ActivityDraft = {
 };
 
 export type DataSlice = {
+  tasks: LifeTask[];
   usingSample: boolean;
   profile: Profile;
   targets: Targets;

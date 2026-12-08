@@ -453,6 +453,7 @@ function Num({ label, value, onChange }: { label: string; value: number; onChang
 function sliceOf(): DataSlice {
   const s = useEmber.getState();
   return {
+    tasks: s.tasks,
     usingSample: s.usingSample,
     profile: s.profile,
     targets: s.targets,

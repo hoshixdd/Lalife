@@ -1,3 +1,4 @@
+import { TaskPreview } from "./tasks";
 import { useState } from "react";
 import { Activity, BookOpen, Droplets, Flame, Footprints, Moon, Sun } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -87,6 +88,7 @@ export function Today() {
           <p className="mt-2 leading-snug text-muted">{state.profile.intention}</p>
         </div>
       </header>
+      <TaskPreview />
 
       <div className="ember-hero">
       <Dial
