@@ -3,33 +3,36 @@ import { toast } from "sonner";
 import { GOAL_LABEL } from "@/lib/ember/catalog";
 import { useEmber } from "@/lib/ember/store";
 import type { Goal, Unit } from "@/lib/ember/types";
-import { cn } from "@/lib/cn";
-import { Card, Field, PrimaryButton, SectionLabel } from "./bits";
+import { Field, PrimaryButton, Sheet } from "./bits";
+import { Companion } from "./companion";
 
-const GOALS: Goal[] = ["strength", "lean", "endurance", "consistency"];
+const GOALS: Goal[] = ["consistency", "strength", "lean", "endurance"];
 
 export function FirstRun() {
   const usingSample = useEmber((s) => s.usingSample);
-  const startFresh = useEmber((s) => s.startFresh);
-  const [step, setStep] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(1);
   const [name, setName] = useState("");
-  const [intention, setIntention] = useState("Show up, even if it’s short.");
   const [units, setUnits] = useState<Unit>("lb");
   const [goal, setGoal] = useState<Goal>("consistency");
-  const [nameBad, setNameBad] = useState(false);
-  const [shake, setShake] = useState(0);
+  const [intention, setIntention] = useState("A little progress, at my own pace.");
   const [skipped, setSkipped] = useState(false);
-
   useEffect(() => {
     try {
-      if (sessionStorage.getItem("ember-skip-intro") === "1") setSkipped(true);
+      setSkipped(sessionStorage.getItem("ember-skip-intro") === "1");
     } catch {
       /* private mode */
     }
   }, []);
-
+  useEffect(() => {
+    const show = () => {
+      setSkipped(false);
+      setOpen(true);
+    };
+    window.addEventListener("ember-personalize", show);
+    return () => window.removeEventListener("ember-personalize", show);
+  }, []);
   if (!usingSample || skipped) return null;
-
   const skip = () => {
     try {
       sessionStorage.setItem("ember-skip-intro", "1");
@@ -38,106 +41,105 @@ export function FirstRun() {
     }
     setSkipped(true);
   };
-
-  if (step === 0) {
-    return (
-      <div className="ember-card flex items-center gap-3 rounded-3xl px-4 py-3">
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">Make this log yours</p>
-          <p className="text-muted">Alex’s sample month is still on this phone.</p>
-        </div>
-        <button type="button" onClick={() => setStep(1)} className="press h-11 shrink-0 font-semibold text-primary">
-          Start
-        </button>
-        <button type="button" onClick={skip} className="press h-11 shrink-0 text-muted">
-          Skip
-        </button>
-      </div>
-    );
-  }
-
-  if (step === 1) {
-    return (
-      <Card hero>
-        <SectionLabel>Step 2 of 3</SectionLabel>
-        <h2 className="mt-1 font-display text-3xl">What should we call you?</h2>
-        <div className="mt-4 flex flex-col gap-3">
-          <Field
-            label="Name"
-            value={name}
-            invalid={nameBad}
-            shake={shake}
-            placeholder="Your name"
-            onChange={(value) => {
-              setName(value);
-              if (value.trim()) setNameBad(false);
-            }}
-          />
-          <p className="ember-label text-xs tracking-wide text-faint uppercase">Units</p>
-          <div className="grid grid-cols-2 gap-2">
-            {(["lb", "kg"] as const).map((unit) => (
-              <button
-                key={unit}
-                type="button"
-                onClick={() => setUnits(unit)}
-                className={cn("h-11 rounded-full", units === unit ? "bg-surface text-primary" : "bg-surface text-muted")}
-              >
-                {unit === "lb" ? "Pounds" : "Kilograms"}
-              </button>
-            ))}
-          </div>
-          <PrimaryButton
-            onClick={() => {
-              if (!name.trim()) {
-                setNameBad(true);
-                setShake((n) => n + 1);
-                toast("Add a name first.");
-                return;
-              }
-              setStep(2);
-            }}
-          >
-            Next
-          </PrimaryButton>
-          <button type="button" onClick={skip} className="press h-11 text-muted">
-            Skip
-          </button>
-        </div>
-      </Card>
-    );
-  }
-
   return (
-    <Card hero>
-      <SectionLabel>Step 3 of 3</SectionLabel>
-      <h2 className="mt-1 font-display text-3xl">What matters most?</h2>
-      <div className="mt-4 flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-2">
-          {GOALS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setGoal(item)}
-              className={cn("h-11 rounded-2xl", goal === item ? "bg-surface text-primary" : "bg-surface text-muted")}
-            >
-              {GOAL_LABEL[item]}
+    <>
+      <section className="welcome-invite" aria-label="Welcome to your space">
+        <Companion decorative />
+        <div>
+          <h2>A space that feels like you.</h2>
+          <p>You’re exploring Alex’s sample health logs. Make a fresh start when you’re ready.</p>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className="task-small-action" onClick={() => setOpen(true)}>
+              Make it mine
             </button>
-          ))}
+            <button type="button" className="min-h-11 text-sm text-muted" onClick={skip}>
+              Keep exploring
+            </button>
+          </div>
         </div>
-        <Field label="A line to keep" value={intention} onChange={setIntention} />
-        <p className="text-muted">This clears the sample week. After that, only what you log is here.</p>
-        <PrimaryButton
-          onClick={() => {
-            startFresh({ name: name.trim(), units, goal, intention });
-            toast("Clean slate. The day is yours.");
+      </section>
+      <Sheet
+        title={step === 1 ? "Let’s make you at home" : "What matters to you?"}
+        open={open}
+        onClose={() => setOpen(false)}
+      >
+        <form
+          className="welcome-form flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (step === 1) {
+              if (name.trim()) setStep(2);
+              return;
+            }
+            if (!name.trim()) return;
+            useEmber.getState().personalize({ name: name.trim(), units, goal, intention });
+            toast("Welcome home. The day is yours.");
           }}
         >
-          Start fresh
-        </PrimaryButton>
-        <button type="button" onClick={skip} className="press h-11 text-muted">
-          Skip
-        </button>
-      </div>
-    </Card>
+          <p className="text-sm text-muted">{step} of 2 · Private, saved on this device</p>
+          {step === 1 ? (
+            <>
+              <Field
+                label="Your name"
+                value={name}
+                onChange={(v) => setName(v.slice(0, 60))}
+                placeholder="What should we call you?"
+              />
+              <p className="text-sm text-muted">Use any name that feels right.</p>
+              <fieldset>
+                <legend>Weight units</legend>
+                <div className="welcome-choices">
+                  {(["lb", "kg"] as Unit[]).map((u) => (
+                    <button
+                      type="button"
+                      key={u}
+                      aria-pressed={units === u}
+                      onClick={() => setUnits(u)}
+                    >
+                      {u === "lb" ? "Pounds" : "Kilograms"}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <PrimaryButton type="submit" disabled={!name.trim()}>
+                Continue
+              </PrimaryButton>
+            </>
+          ) : (
+            <>
+              <fieldset>
+                <legend>A little direction</legend>
+                <div className="welcome-choices">
+                  {GOALS.map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      aria-pressed={goal === g}
+                      onClick={() => setGoal(g)}
+                    >
+                      {GOAL_LABEL[g]}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <Field
+                label="A line for yourself"
+                value={intention}
+                onChange={(v) => setIntention(v.slice(0, 200))}
+              />
+              <p className="text-sm text-muted">
+                This replaces the sample health logs with empty logs and starter habits. Your tasks,
+                lists, routines, and focus history stay with you. You can change your choices in
+                You.
+              </p>
+              <PrimaryButton type="submit">Create my space</PrimaryButton>
+              <button type="button" className="min-h-11 text-muted" onClick={() => setStep(1)}>
+                Back
+              </button>
+            </>
+          )}
+        </form>
+      </Sheet>
+    </>
   );
 }

@@ -26,6 +26,7 @@ export type LifeTask = {
   order?: number;
   skipped?: boolean;
   recurrenceBase?: LifeTask;
+  routineId?: string;
 };
 
 export const TASK_LISTS: Record<TaskList, string> = {
@@ -188,6 +189,7 @@ export function cleanTasks(value: unknown, lists: CustomTaskList[] = []): LifeTa
         reminderSentFor: typeof row.reminderSentFor === "string" ? row.reminderSentFor : "",
         order: Number.isFinite(row.order) ? row.order : index,
         skipped: Boolean(row.skipped && row.completedAt),
+        routineId: typeof row.routineId === "string" ? row.routineId.slice(0, 100) : undefined,
         recurrenceBase: base?.repeat !== "none" ? base : undefined,
       },
     ];

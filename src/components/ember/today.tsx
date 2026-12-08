@@ -84,6 +84,7 @@ export function Today() {
   return (
     <div className="clay-today flex flex-col gap-6 px-4 pt-6 pb-8">
       <header className="clay-today-header"><div><p className="clay-date"><Sun size={15} />{formatDay(today, "long")}</p><h1>{hello}</h1><p>Let’s make a little room for you.</p></div><button type="button" className="clay-avatar clay-mobile-profile" aria-label="Open your profile" onClick={() => state.setTab("you")}>{(name[0] || "Y").toUpperCase()}</button></header>
+      <FirstRun />
       <DailyEssentials />
       <TaskPreview />
       <section className="clay-welcome clay-welcome-compact" aria-label="Your daily companion">
@@ -171,7 +172,6 @@ export function Today() {
       </div>
       </div>
 
-      <FirstRun />
 
       <p className="text-muted">
         {dayLine({

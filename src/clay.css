@@ -332,3 +332,37 @@ body { background: var(--color-canvas); }
  .clay-study .ember-hero { display: grid; grid-template-columns: 210px minmax(0,1fr); }
  .clay-study .ember-hero > p { grid-column: 1 / -1; }
 }
+/* Everyday shortcuts stay within thumb reach, above the section navigation. */
+.quick-capture-trigger { position: absolute; z-index: 25; bottom: calc(92px + env(safe-area-inset-bottom)); left: 20px; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 16px; background: var(--color-surface); color: var(--color-primary); box-shadow: var(--clay-small-shadow); font-size: .75rem; font-weight: 600; }
+.quick-reschedule { margin: 0 0 10px 44px; }
+.quick-reschedule > button { font-size: .7rem; min-height: 36px; padding: 4px 10px; background: transparent; box-shadow: none; }
+.reschedule-options { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 18px; background: var(--color-raised); }
+.routine-manager > summary { display: flex; align-items: center; gap: 8px; }
+.routine-manager > summary > span { margin-left: auto; }
+.routine-saved { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 12px; padding: 16px; border-radius: 21px; background: var(--color-surface); box-shadow: var(--clay-small-shadow); }
+.routine-saved h3 { overflow-wrap: anywhere; font-weight: 600; }
+.routine-saved p { margin-top: 4px; color: var(--color-muted); font-size: .75rem; }
+.routine-saved > ul { grid-column: 1 / -1; padding-left: 18px; list-style: disc; font-size: .8rem; color: var(--color-muted); }
+.routine-saved > ul li { margin-block: 6px; overflow-wrap: anywhere; }
+.routine-saved > button { grid-column: 1 / -1; }
+.routine-starters > div { margin-top: 10px; }
+.welcome-invite { display: flex; gap: 14px; align-items: center; padding: 18px; background: var(--clay-apricot); border-radius: 24px; box-shadow: var(--clay-small-shadow); }
+.welcome-invite > .samoyed { width: 74px; flex-shrink: 0; }
+.welcome-invite h2 { font-size: 1rem; font-weight: 650; }
+.welcome-invite p { margin: 7px 0 10px; font-size: .78rem; color: var(--color-muted); line-height: 1.5; }
+.welcome-invite .task-small-action { background: var(--color-surface); }
+.welcome-form legend { font-size: .8rem; color: var(--color-muted); margin-bottom: 10px; }
+.welcome-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.welcome-choices button { padding: 10px; border-radius: 15px; background: var(--color-raised); color: var(--color-fg); border: 1px solid transparent; }
+.welcome-choices button[aria-pressed="true"] { border-color: var(--color-primary); color: var(--color-primary); background: var(--clay-sage); box-shadow: var(--clay-inset); }
+@media (min-width:64rem) { .quick-capture-trigger { left: 14px; bottom: 25px; } }
+@media (max-width:380px) { .welcome-invite > .samoyed { display: none; } }
+@media (prefers-reduced-motion:no-preference) {
+ .task-icon:active .task-check { transform: scale(.85); }
+ .task-check.is-done svg { animation: clay-check-in 180ms ease-out; }
+ .routine-manager[open] > div, .reschedule-options { animation: clay-reveal 180ms ease-out; }
+ @keyframes clay-check-in { from { transform: scale(.5); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+ @keyframes clay-reveal { from { opacity: .4; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+}
+.quick-capture-trigger.above-rest { bottom: calc(152px + env(safe-area-inset-bottom)); }
+@media (min-width:64rem) { .quick-capture-trigger.above-rest { bottom: 85px; } }

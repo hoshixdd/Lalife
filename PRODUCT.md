@@ -15,3 +15,6 @@ Lalife is the repository name; Ember remains the existing in-app identity. Use w
 
 ## Open Decisions
 The user approved a redesign blending soft clay, Oyasumi, and Gentler Streak references. No rename was requested. The user chose to keep data private with no accounts and use backup sharing for device transfers. Implement task calendars, time blocks, custom lists, ordering, bulk actions, focus history, recurring-task controls, and reminders checked while the app is open. Closed-app push alerts and online sync remain outside this scope.
+
+## Everyday shortcuts
+Reusable routines store up to 20 steps and create independent dated tasks. Routines transfer in backups. Quick capture is available across sections with Ctrl/Cmd+K. Quick rescheduling changes only the selected recurring occurrence. Personal setup replaces sample health logs while retaining tasks, lists, routines, and focus history.

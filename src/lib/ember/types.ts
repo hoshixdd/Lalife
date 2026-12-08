@@ -1,3 +1,4 @@
+import type { TaskRoutine } from "./routines";
 import type { LifeTask, CustomTaskList, FocusSession } from "./tasks";
 export type Unit = "lb" | "kg";
 export type Goal = "strength" | "lean" | "endurance" | "consistency";
@@ -268,6 +269,7 @@ export type ActivityDraft = {
 
 export type DataSlice = {
   tasks: LifeTask[];
+  routines: TaskRoutine[];
   taskLists: CustomTaskList[];
   focusHistory: FocusSession[];
   usingSample: boolean;

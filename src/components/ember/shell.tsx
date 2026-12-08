@@ -1,3 +1,4 @@
+import { QuickCapture } from "./task-shortcuts";
 import { Companion } from "./companion";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ListTodo, CircleUser, Dumbbell, GraduationCap, Plus, Sun, Utensils, Heart, ShieldCheck, Sparkles, ArrowUpRight } from "lucide-react";
@@ -41,6 +42,14 @@ function inTrain(tab: Tab) {
 
 export function Shell() {
   const [now, setNow] = useState(() => bootDate());
+  const [dialogOpen, setDialogOpen] = useState(false);
+  useEffect(() => {
+    const read = () => setDialogOpen(Boolean(document.querySelector('[role="dialog"]')));
+    const observer = new MutationObserver(read);
+    observer.observe(document.body, { childList: true, subtree: true });
+    read();
+    return () => observer.disconnect();
+  }, []);
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -71,9 +80,10 @@ export function Shell() {
     <NowProvider now={now}>
       <Toaster
         theme={theme}
-        position="bottom-center"
-        offset={100}
-        mobileOffset={100}
+        position={dialogOpen ? "top-center" : "bottom-center"}
+        offset={dialogOpen ? 24 : 100}
+        mobileOffset={{ top: dialogOpen ? 24 : 100, bottom: dialogOpen ? 24 : 100, left: 16, right: 16 }}
+        closeButton
         toastOptions={{
           style: {
             background: "var(--color-surface)",
@@ -259,6 +269,7 @@ function Phone() {
       <NowPlaying />
       <div className="ember-edge-top" aria-hidden="true" />
       <div className="ember-edge-bot" aria-hidden="true" />
+      <QuickCapture />
       <Fab />
       <Nav compact={compact} />
     </div>

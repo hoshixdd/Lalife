@@ -1,3 +1,4 @@
+import { cleanRoutines } from "./routines";
 import { cleanTasks, cleanTaskLists, cleanFocusHistory } from "./tasks";
 import { buildFresh } from "./sample";
 import { DEFAULT_WEEK } from "./world";
@@ -45,6 +46,7 @@ export function withDefaults(data: Partial<DataSlice>): DataSlice {
     intention: data.profile?.intention ?? "",
   });
   return {
+    routines: cleanRoutines(data.routines),
     taskLists: cleanTaskLists(data.taskLists),
     focusHistory: cleanFocusHistory(data.focusHistory),
     tasks: cleanTasks(data.tasks, cleanTaskLists(data.taskLists)),

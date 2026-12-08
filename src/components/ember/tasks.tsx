@@ -1,3 +1,4 @@
+import { RoutineManager, QuickReschedule } from "./task-shortcuts";
 import { Companion } from "./companion";
 import { useCompanionMood } from "./use-companion";
 import { useTaskLists } from "@/lib/ember/use-task-lists";
@@ -326,6 +327,7 @@ export function TaskHub() {
         </label>
       </div>
       <TaskListManager />
+      <RoutineManager />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
@@ -619,6 +621,7 @@ function TaskRow({
           </button>
         )}
       </div>
+      {!onSelect && <QuickReschedule task={task} today={today} />}
       {expanded && (
         <div className="ml-12 pb-3">
           {task.subtasks.map((step) => (

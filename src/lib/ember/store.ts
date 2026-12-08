@@ -1,3 +1,4 @@
+import { cleanRoutines, instantiateRoutine, type TaskRoutine } from "./routines";
 import { cleanTasks, cleanFocusHistory, toggleLifeTask, skipLifeTask, editTaskSeries, reorderLifeTasks, TASK_LISTS, type FocusSession, type LifeTask } from "./tasks";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -47,6 +48,10 @@ type Ui = {
 };
 
 type Actions = {
+  saveRoutine: (routine: TaskRoutine) => boolean;
+  removeRoutine: (id: string) => void;
+  launchRoutine: (id: string, date: string) => number;
+  personalize: (profile: { name: string; units: Unit; goal: Goal; intention: string }) => void;
   saveTask: (task: LifeTask, scope?: "single" | "series") => void;
   skipTask: (id: string) => void;
   reorderTasks: (from: string, before: string) => void;
@@ -160,6 +165,27 @@ export const useEmber = create<EmberState>()(
       rest: null,
       composer: null,
 
+      saveRoutine: (routine) => {
+        const state = get();
+        const clean = cleanRoutines([routine])[0];
+        if (!clean || (!state.routines.some((r) => r.id === clean.id) && state.routines.length >= 30)) return false;
+        set({ routines: [...state.routines.filter((r) => r.id !== clean.id), clean] });
+        return true;
+      },
+      removeRoutine: (id) => set({ routines: get().routines.filter((r) => r.id !== id) }),
+      launchRoutine: (id, date) => {
+        const state = get();
+        const routine = state.routines.find((r) => r.id === id);
+        if (!routine || state.tasks.some((t) => t.routineId === id && t.due === date)) return 0;
+        const order = Math.max(0, ...state.tasks.map((t) => t.order ?? 0));
+        const tasks = instantiateRoutine(routine, date, () => uid("task")).map((task, index) => ({ ...task, order: order + index + 1 }));
+        if (tasks.length) set({ tasks: [...state.tasks, ...tasks] });
+        return tasks.length;
+      },
+      personalize: (profile) => {
+        const { tasks, taskLists, focusHistory, routines } = get();
+        set({ ...buildFresh(profile), tasks, taskLists, focusHistory, routines, tab: "today", sessionOpen: false, recordOpen: false, rest: null, composer: null });
+      },
       saveTask: (task, scope = "single") => {
         const state = get();
         const clean = cleanTasks([task], state.taskLists)[0];
@@ -732,6 +758,7 @@ export const useEmber = create<EmberState>()(
       skipHydration: true,
       partialize: (s) => ({
         tasks: s.tasks,
+        routines: s.routines,
         taskLists: s.taskLists,
         focusHistory: s.focusHistory,
         usingSample: s.usingSample,

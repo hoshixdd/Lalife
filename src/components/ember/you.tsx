@@ -156,7 +156,7 @@ export function You() {
       {state.usingSample && (
         <Card>
           <p>You’re still looking at Alex’s sample month.</p>
-          <button type="button" onClick={() => state.setTab("today")} className="press mt-3 h-11 text-primary">
+          <button type="button" onClick={() => { state.setTab("today"); window.dispatchEvent(new Event("ember-personalize")); }} className="press mt-3 h-11 text-primary">
             Make it mine
           </button>
         </Card>
@@ -454,6 +454,7 @@ function sliceOf(): DataSlice {
   const s = useEmber.getState();
   return {
     tasks: s.tasks,
+    routines: s.routines,
     taskLists: s.taskLists,
     focusHistory: s.focusHistory,
     usingSample: s.usingSample,
