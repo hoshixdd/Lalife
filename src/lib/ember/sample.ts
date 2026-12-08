@@ -421,6 +421,8 @@ export function buildSample(now = new Date()): DataSlice {
 
   return {
     tasks: [],
+    taskLists: [],
+    focusHistory: [],
     usingSample: true,
     profile,
     targets: TARGETS_BY_GOAL.strength,
@@ -451,6 +453,8 @@ export function buildSample(now = new Date()): DataSlice {
 export function buildFresh(profile: { name: string; units: Unit; goal: Goal; intention: string }): DataSlice {
   return {
     tasks: [],
+    taskLists: [],
+    focusHistory: [],
     usingSample: false,
     profile: {
       name: profile.name.trim(),

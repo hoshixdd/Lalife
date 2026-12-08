@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { CountUp, Skeleton } from "./bits";
 import { Session } from "./session";
 import { RecordRun } from "./record";
+import { TaskReminders } from "./task-reminders";
 import { TaskHub } from "./tasks";
 import { Today } from "./today";
 import { Move } from "./move";
@@ -80,6 +81,7 @@ export function Shell() {
         }}
       />
       <Frame />
+      <TaskReminders />
     </NowProvider>
   );
 }

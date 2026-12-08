@@ -1,6 +1,11 @@
+import { useTaskLists } from "@/lib/ember/use-task-lists";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
+  CalendarDays,
+  GripVertical,
+  ArrowUp,
+  ArrowDown,
   Check,
   ChevronDown,
   Flag,
@@ -16,14 +21,10 @@ import {
 import { toast } from "sonner";
 import { useEmber } from "@/lib/ember/store";
 import { dayKey, formatDay, shiftDay, uid } from "@/lib/ember/dates";
-import {
-  TASK_LISTS,
-  TASK_REPEATS,
-  type LifeTask,
-  type TaskList,
-  type TaskRepeat,
-} from "@/lib/ember/tasks";
+import { TASK_REPEATS, type LifeTask, type TaskList, type TaskRepeat } from "@/lib/ember/tasks";
 import { cn } from "@/lib/cn";
+import { FocusHistory, TaskBulkActions, TaskCalendar, TaskListManager } from "./task-tools";
+import { ReminderSettings } from "./task-reminders";
 import { Card, PrimaryButton } from "./bits";
 
 type View = "today" | "upcoming" | "all" | "completed";
@@ -111,19 +112,27 @@ export function TaskHub() {
   const tasks = useEmber((s) => s.tasks);
   const saveTask = useEmber((s) => s.saveTask);
   const today = useTaskToday();
+  const lists = useTaskLists();
+  const reorder = useEmber((s) => s.reorderTasks);
+  const [calendar, setCalendar] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
   const [view, setView] = useState<View>("today");
   const [list, setList] = useState<TaskList | "all">("all");
+  const activeList = list === "all" || lists.some((l) => l.id === list) ? list : "all";
+  const activeSelection = selected.filter((id) => tasks.some((t) => t.id === id && !t.completedAt));
   const [query, setQuery] = useState("");
   const [quick, setQuick] = useState("");
   const [editing, setEditing] = useState<LifeTask | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const pending = tasks.filter((t) => !t.completedAt);
   const doneToday = tasks.filter(
-    (t) => t.completedAt && dayKey(new Date(t.completedAt)) === today,
+    (t) => t.completedAt && !t.skipped && dayKey(new Date(t.completedAt)) === today,
   ).length;
   const visible = tasks
     .filter((task) => {
-      if (list !== "all" && task.list !== list) return false;
+      if (activeList !== "all" && task.list !== activeList) return false;
       if (
         query &&
         !`${task.title} ${task.notes} ${task.subtasks.map((s) => s.title).join(" ")}`
@@ -131,6 +140,7 @@ export function TaskHub() {
           .includes(query.toLowerCase())
       )
         return false;
+      if (calendar) return !task.completedAt;
       if (view === "completed") return Boolean(task.completedAt);
       if (task.completedAt) return false;
       if (view === "today") return Boolean(task.due && task.due <= today);
@@ -140,36 +150,41 @@ export function TaskHub() {
     .sort((a, b) =>
       view === "completed"
         ? (b.completedAt ?? 0) - (a.completedAt ?? 0)
-        : (a.due || "9999").localeCompare(b.due || "9999") ||
-          Number(b.priority === "high") - Number(a.priority === "high"),
+        : manual && !calendar
+          ? (a.order ?? 0) - (b.order ?? 0)
+          : (a.due || "9999").localeCompare(b.due || "9999") ||
+            Number(b.priority === "high") - Number(a.priority === "high"),
     );
   const groups = new Map<string, LifeTask[]>();
   for (const task of visible) {
     const key =
-      view === "completed"
-        ? "Completed"
-        : !task.due
-          ? "Anytime"
-          : task.due < today
-            ? "Overdue"
-            : task.due === today
-              ? "Today"
-              : task.due === shiftDay(today, 1)
-                ? "Tomorrow"
-                : formatDay(task.due);
+      manual && view !== "completed"
+        ? "Your order"
+        : view === "completed"
+          ? "Completed"
+          : !task.due
+            ? "Anytime"
+            : task.due < today
+              ? "Overdue"
+              : task.due === today
+                ? "Today"
+                : task.due === shiftDay(today, 1)
+                  ? "Tomorrow"
+                  : formatDay(task.due);
     groups.set(key, [...(groups.get(key) ?? []), task]);
   }
   function capture() {
     if (!quick.trim()) return;
     saveTask({
       ...blankTask(
-        list === "all" ? "personal" : list,
+        activeList === "all" ? "personal" : activeList,
         view === "upcoming" ? shiftDay(today, 1) : view === "all" ? "" : today,
       ),
       title: quick,
     });
     setQuick("");
     if (view === "completed") setView("today");
+    if (calendar) setCalendar(false);
     toast("Task added.");
     input.current?.focus();
   }
@@ -194,7 +209,7 @@ export function TaskHub() {
           ref={input}
           aria-label="Quick task"
           placeholder={
-            list === "shopping" ? "What do you need to pick up?" : "What’s on your mind?"
+            activeList === "shopping" ? "What do you need to pick up?" : "What’s on your mind?"
           }
           value={quick}
           maxLength={200}
@@ -220,7 +235,9 @@ export function TaskHub() {
         <button
           type="button"
           className="min-h-11 text-sm font-semibold text-primary"
-          onClick={() => setEditing(blankTask(list === "all" ? "personal" : list, today))}
+          onClick={() =>
+            setEditing(blankTask(activeList === "all" ? "personal" : activeList, today))
+          }
         >
           Add with details
         </button>
@@ -235,25 +252,51 @@ export function TaskHub() {
           }}
         />
       )}
-      <div className="task-views" role="group" aria-label="Task views">
-        {VIEWS.map(([key, label]) => (
-          <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>
-            {label}
-          </button>
-        ))}
+      <div className="flex items-center gap-2">
+        <div className="task-views min-w-0 flex-1" role="group" aria-label="Task views">
+          {VIEWS.map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={!calendar && view === key}
+              onClick={() => {
+                setView(key);
+                setCalendar(false);
+                setSelected([]);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={cn("task-icon shrink-0", calendar && "bg-raised text-primary")}
+          aria-label="Calendar view"
+          aria-pressed={calendar}
+          onClick={() => {
+            setCalendar(!calendar);
+            setSelected([]);
+          }}
+        >
+          <CalendarDays className="size-5" />
+        </button>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <label className="task-field">
           <span>List</span>
           <select
             aria-label="Filter by list"
-            value={list}
-            onChange={(e) => setList(e.target.value as TaskList | "all")}
+            value={activeList}
+            onChange={(e) => {
+              setList(e.target.value);
+              setSelected([]);
+            }}
           >
             <option value="all">All lists</option>
-            {Object.entries(TASK_LISTS).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
+            {lists.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
               </option>
             ))}
           </select>
@@ -267,70 +310,241 @@ export function TaskHub() {
             type="search"
             placeholder="Find a task"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelected([]);
+            }}
           />
         </label>
       </div>
-      <section aria-label="Task list" className="task-list">
-        {visible.length === 0 ? (
-          <div className="py-8 text-center">
-            <ListTodo className="mx-auto mb-3 size-8 text-primary" />
-            <h2 className="text-lg font-semibold">
-              {query
-                ? "No matching tasks"
-                : view === "completed"
-                  ? "Small wins go here"
-                  : view === "today"
-                    ? "Room to breathe"
-                    : "A little planning goes a long way"}
-            </h2>
-            <p className="mt-2 text-sm text-muted">
-              {query
-                ? "Try another search or list."
-                : view === "today"
-                  ? "Nothing due today. Capture a task above or check All for unscheduled tasks."
-                  : view === "completed"
-                    ? "Complete a task to see it here."
-                    : "Add your next task above, then make it yours."}
-            </p>
-          </div>
-        ) : (
-          [...groups].map(([label, rows]) => (
-            <section key={label} className="mb-5">
-              <h2
-                className={cn(
-                  "mb-1 text-sm font-semibold",
-                  label === "Overdue" ? "text-danger" : "text-muted",
-                )}
-              >
-                {label} <span className="font-normal">{rows.length}</span>
-              </h2>
-              {rows.map((task) => (
-                <TaskRow key={task.id} task={task} today={today} onEdit={() => setEditing(task)} />
-              ))}
-            </section>
-          ))
+      <TaskListManager />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          className="min-h-11 text-sm font-semibold text-primary"
+          disabled={view === "completed" && !calendar}
+          aria-pressed={selecting}
+          onClick={() => {
+            setSelecting(!selecting);
+            setSelected([]);
+          }}
+        >
+          {selecting ? "Finish selecting" : "Select tasks"}
+        </button>
+        {selecting && (
+          <button
+            type="button"
+            className="min-h-11 text-sm text-muted"
+            onClick={() => setSelected(visible.filter((t) => !t.completedAt).map((t) => t.id))}
+          >
+            Select all shown
+          </button>
         )}
-      </section>
+        {!calendar && view !== "completed" && (
+          <button
+            type="button"
+            className="min-h-11 text-sm text-muted"
+            aria-pressed={manual}
+            onClick={() => setManual(!manual)}
+          >
+            {manual ? "Manual order" : "Order by schedule"}
+          </button>
+        )}
+      </div>
+      {manual && !calendar && view !== "completed" && (
+        <p className="text-xs text-muted">
+          Drag a task to reorder, or tap Move for button controls.
+        </p>
+      )}
+      {activeSelection.length > 0 && (
+        <TaskBulkActions
+          selected={selected.filter((id) => tasks.some((t) => t.id === id && !t.completedAt))}
+          clear={() => {
+            setSelected([]);
+            setSelecting(false);
+          }}
+        />
+      )}
+      {calendar ? (
+        <TaskCalendar
+          tasks={visible}
+          today={today}
+          renderTask={(task) => (
+            <TaskRow
+              task={task}
+              today={today}
+              onEdit={() => setEditing(task)}
+              selected={selected.includes(task.id)}
+              onSelect={
+                selecting
+                  ? () =>
+                      setSelected(
+                        selected.includes(task.id)
+                          ? selected.filter((id) => id !== task.id)
+                          : [...selected, task.id],
+                      )
+                  : undefined
+              }
+            />
+          )}
+          add={(date) =>
+            setEditing(blankTask(activeList === "all" ? "personal" : activeList, date))
+          }
+        />
+      ) : (
+        <section aria-label="Task list" className="task-list">
+          {visible.length === 0 ? (
+            <div className="py-8 text-center">
+              <ListTodo className="mx-auto mb-3 size-8 text-primary" />
+              <h2 className="text-lg font-semibold">
+                {query
+                  ? "No matching tasks"
+                  : view === "completed"
+                    ? "Small wins go here"
+                    : view === "today"
+                      ? "Room to breathe"
+                      : "A little planning goes a long way"}
+              </h2>
+              <p className="mt-2 text-sm text-muted">
+                {query
+                  ? "Try another search or list."
+                  : view === "today"
+                    ? "Nothing due today. Capture a task above or check All for unscheduled tasks."
+                    : view === "completed"
+                      ? "Complete a task to see it here."
+                      : "Add your next task above, then make it yours."}
+              </p>
+            </div>
+          ) : (
+            [...groups].map(([label, rows]) => (
+              <section key={label} className="mb-5">
+                <h2
+                  className={cn(
+                    "mb-1 text-sm font-semibold",
+                    label === "Overdue" ? "text-danger" : "text-muted",
+                  )}
+                >
+                  {label} <span className="font-normal">{rows.length}</span>
+                </h2>
+                {rows.map((task) => (
+                  <TaskRow
+                    key={task.id}
+                    task={task}
+                    today={today}
+                    onEdit={() => setEditing(task)}
+                    selected={selected.includes(task.id)}
+                    onSelect={
+                      selecting && !task.completedAt
+                        ? () =>
+                            setSelected(
+                              selected.includes(task.id)
+                                ? selected.filter((id) => id !== task.id)
+                                : [...selected, task.id],
+                            )
+                        : undefined
+                    }
+                    manual={manual && !task.completedAt}
+                    move={(direction) => {
+                      const index = visible.findIndex((t) => t.id === task.id);
+                      const target = visible[index + direction];
+                      if (target) {
+                        if (direction < 0) reorder(task.id, target.id);
+                        else reorder(target.id, task.id);
+                      }
+                    }}
+                  />
+                ))}
+              </section>
+            ))
+          )}
+        </section>
+      )}
+      <ReminderSettings />
       <FocusTimer tasks={pending} />
+      <FocusHistory />
     </div>
   );
 }
 
-function TaskRow({ task, today, onEdit }: { task: LifeTask; today: string; onEdit: () => void }) {
+function TaskRow({
+  task,
+  today,
+  onEdit,
+  selected = false,
+  onSelect,
+  manual = false,
+  move,
+}: {
+  task: LifeTask;
+  today: string;
+  onEdit: () => void;
+  selected?: boolean;
+  onSelect?: () => void;
+  manual?: boolean;
+  move?: (direction: number) => void;
+}) {
+  const lists = useTaskLists();
+  const reorder = useEmber((s) => s.reorderTasks);
+  const [ordering, setOrdering] = useState(false);
   const toggleTask = useEmber((s) => s.toggleTask);
   const saveTask = useEmber((s) => s.saveTask);
   const [expanded, setExpanded] = useState(false);
   const done = task.subtasks.filter((s) => s.done).length;
   return (
-    <article className="task-row">
+    <article
+      className="task-row"
+      draggable={manual}
+      onDragStart={(e) => {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/lalife-task", task.id);
+      }}
+      onDragOver={(e) => {
+        if (manual && e.dataTransfer.types.includes("text/lalife-task")) e.preventDefault();
+      }}
+      onDrop={(e) => {
+        if (!manual) return;
+        e.preventDefault();
+        const from = e.dataTransfer.getData("text/lalife-task");
+        if (from) reorder(from, task.id);
+      }}
+    >
+      {manual && (
+        <button
+          type="button"
+          className="task-reorder-toggle"
+          aria-label={`Reorder ${task.title}`}
+          aria-expanded={ordering}
+          onClick={() => setOrdering(!ordering)}
+        >
+          <GripVertical className="size-4" />
+          Move
+        </button>
+      )}
+      {ordering && manual && (
+        <div className="mb-2 flex gap-2">
+          <button type="button" className="task-small-action" onClick={() => move?.(-1)}>
+            <ArrowUp className="size-4" />
+            Move up
+          </button>
+          <button type="button" className="task-small-action" onClick={() => move?.(1)}>
+            <ArrowDown className="size-4" />
+            Move down
+          </button>
+        </div>
+      )}
       <div className="flex items-start gap-2">
         <button
           type="button"
           className="task-icon shrink-0"
-          aria-label={`${task.completedAt ? "Reopen" : "Complete"} ${task.title}`}
-          aria-pressed={Boolean(task.completedAt)}
+          role={onSelect ? "checkbox" : undefined}
+          aria-checked={onSelect ? selected : undefined}
+          aria-label={`${onSelect ? "Select" : task.completedAt ? "Reopen" : "Complete"} ${task.title}`}
+          aria-pressed={onSelect ? undefined : Boolean(task.completedAt)}
           onClick={() => {
+            if (onSelect) {
+              onSelect();
+              return;
+            }
             toggleTask(task.id);
             if (!task.completedAt)
               toast(
@@ -340,8 +554,8 @@ function TaskRow({ task, today, onEdit }: { task: LifeTask; today: string; onEdi
               );
           }}
         >
-          <span className={cn("task-check", task.completedAt && "is-done")}>
-            {task.completedAt && <Check className="size-4" />}
+          <span className={cn("task-check", (onSelect ? selected : task.completedAt) && "is-done")}>
+            {(onSelect ? selected : task.completedAt) && <Check className="size-4" />}
           </span>
         </button>
         <button
@@ -359,7 +573,15 @@ function TaskRow({ task, today, onEdit }: { task: LifeTask; today: string; onEdi
             {task.title}
           </span>
           <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-            <span>{TASK_LISTS[task.list]}</span>
+            <span>{lists.find((l) => l.id === task.list)?.name ?? "Personal"}</span>
+            {task.dueTime && (
+              <span>
+                {task.dueTime} · {task.durationMin ?? 30} min
+              </span>
+            )}
+            {manual && task.due && task.due >= today && <span>{formatDay(task.due, "tiny")}</span>}
+            {task.skipped && <span>Skipped</span>}
+            {task.recurrenceBase && <span>Edited occurrence</span>}
             {task.priority === "high" && (
               <span className="flex items-center gap-1 text-primary">
                 <Flag className="size-3" />
@@ -418,6 +640,9 @@ function TaskRow({ task, today, onEdit }: { task: LifeTask; today: string; onEdi
 
 function TaskEditor({ task, onClose }: { task: LifeTask; onClose: () => void }) {
   const [draft, setDraft] = useState(task);
+  const lists = useTaskLists();
+  const skipTask = useEmber((s) => s.skipTask);
+  const [scope, setScope] = useState<"single" | "series">("single");
   const [step, setStep] = useState("");
   const saveTask = useEmber((s) => s.saveTask);
   const removeTask = useEmber((s) => s.removeTask);
@@ -436,12 +661,15 @@ function TaskEditor({ task, onClose }: { task: LifeTask; onClose: () => void }) 
         onSubmit={(e) => {
           e.preventDefault();
           if (!draft.title.trim()) return;
-          saveTask({
-            ...draft,
-            subtasks: step.trim()
-              ? [...draft.subtasks, { id: uid("step"), title: step.trim(), done: false }]
-              : draft.subtasks,
-          });
+          saveTask(
+            {
+              ...draft,
+              subtasks: step.trim()
+                ? [...draft.subtasks, { id: uid("step"), title: step.trim(), done: false }]
+                : draft.subtasks,
+            },
+            scope,
+          );
           toast("Task saved.");
           onClose();
         }}
@@ -495,9 +723,9 @@ function TaskEditor({ task, onClose }: { task: LifeTask; onClose: () => void }) 
               value={draft.list}
               onChange={(e) => setDraft({ ...draft, list: e.target.value as TaskList })}
             >
-              {Object.entries(TASK_LISTS).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
+              {lists.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
                 </option>
               ))}
             </select>
@@ -522,6 +750,87 @@ function TaskEditor({ task, onClose }: { task: LifeTask; onClose: () => void }) 
           <p className="text-xs text-muted">
             Add a due date to repeat this task. Unscheduled tasks live in All.
           </p>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <label className="task-field">
+            <span>Start time</span>
+            <input
+              type="time"
+              disabled={!draft.due}
+              value={draft.dueTime ?? ""}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  dueTime: e.target.value,
+                  reminderMin: e.target.value ? draft.reminderMin : null,
+                })
+              }
+            />
+          </label>
+          <label className="task-field">
+            <span>Time block length</span>
+            <select
+              aria-label="Time block length"
+              value={draft.durationMin ?? 30}
+              onChange={(e) => setDraft({ ...draft, durationMin: Number(e.target.value) })}
+            >
+              {Array.from(
+                new Set([5, 15, 25, 30, 45, 60, 90, 120, 180, 240, draft.durationMin ?? 30]),
+              )
+                .sort((a, b) => a - b)
+                .map((min) => (
+                  <option key={min} value={min}>
+                    {min} min
+                  </option>
+                ))}
+            </select>
+          </label>
+        </div>
+        <label className="task-field">
+          <span>Reminder</span>
+          <select
+            aria-label="Reminder"
+            disabled={!draft.due || !draft.dueTime}
+            value={draft.reminderMin == null ? "off" : draft.reminderMin}
+            onChange={(e) =>
+              setDraft({
+                ...draft,
+                reminderMin: e.target.value === "off" ? null : Number(e.target.value),
+              })
+            }
+          >
+            <option value="off">No reminder</option>
+            <option value="0">At start time</option>
+            <option value="5">5 minutes before</option>
+            <option value="15">15 minutes before</option>
+            <option value="60">1 hour before</option>
+          </select>
+        </label>
+        {exists && (task.recurrenceBase ?? task).repeat !== "none" && !task.completedAt && (
+          <label className="task-field">
+            <span>Apply changes to</span>
+            <select
+              aria-label="Apply changes to"
+              value={scope}
+              onChange={(e) => setScope(e.target.value as "single" | "series")}
+            >
+              <option value="single">This occurrence only</option>
+              <option value="series">This and future occurrences</option>
+            </select>
+          </label>
+        )}
+        {exists && (task.recurrenceBase ?? task).repeat !== "none" && !task.completedAt && (
+          <button
+            type="button"
+            className="task-small-action"
+            onClick={() => {
+              skipTask(task.id);
+              onClose();
+              toast("Occurrence skipped. The next one is scheduled.");
+            }}
+          >
+            Skip this occurrence
+          </button>
         )}
         <label className="task-field">
           <span>Notes</span>
@@ -622,7 +931,14 @@ function TaskEditor({ task, onClose }: { task: LifeTask; onClose: () => void }) 
   );
 }
 
-type Focus = { remaining: number; endsAt: number | null; taskId: string; minutes: number };
+type Focus = {
+  remaining: number;
+  endsAt: number | null;
+  taskId: string;
+  minutes: number;
+  sessionId?: string;
+  title?: string;
+};
 const EMPTY_FOCUS: Focus = { remaining: 1500, endsAt: null, taskId: "", minutes: 25 };
 function FocusTimer({ tasks }: { tasks: LifeTask[] }) {
   const [focus, setFocus] = useState<Focus>(EMPTY_FOCUS);
@@ -664,13 +980,22 @@ function FocusTimer({ tasks }: { tasks: LifeTask[] }) {
       setNow(current);
       if (focus.endsAt && current >= focus.endsAt) {
         setFocus((s) => ({ ...s, endsAt: null, remaining: 0 }));
+        const state = useEmber.getState();
+        state.addFocusSession({
+          id: focus.sessionId || `focus-${focus.endsAt}`,
+          taskId: focus.taskId,
+          title:
+            focus.title || state.tasks.find((t) => t.id === focus.taskId)?.title || "Open focus",
+          seconds: focus.minutes * 60,
+          completedAt: focus.endsAt,
+        });
         toast.success("Focus complete. Time for a breather.");
       }
     };
     tick();
     const id = window.setInterval(tick, 500);
     return () => clearInterval(id);
-  }, [focus.endsAt]);
+  }, [focus.endsAt, focus.sessionId, focus.minutes, focus.taskId, focus.title]);
   const seconds = focus.endsAt
     ? Math.max(0, Math.ceil((focus.endsAt - now) / 1000))
     : focus.remaining;
@@ -684,6 +1009,7 @@ function FocusTimer({ tasks }: { tasks: LifeTask[] }) {
       <label className="task-field mt-4">
         <span>Focus on</span>
         <select
+          disabled={Boolean(focus.endsAt) || Boolean(focus.sessionId && focus.remaining > 0)}
           aria-label="Focus on"
           value={focus.taskId}
           onChange={(e) => setFocus({ ...focus, taskId: e.target.value })}
@@ -717,7 +1043,15 @@ function FocusTimer({ tasks }: { tasks: LifeTask[] }) {
             key={minutes}
             aria-pressed={focus.minutes === minutes}
             className={cn("task-duration", focus.minutes === minutes && "is-active")}
-            onClick={() => setFocus({ ...focus, minutes, remaining: minutes * 60 })}
+            onClick={() =>
+              setFocus({
+                ...focus,
+                minutes,
+                remaining: minutes * 60,
+                sessionId: undefined,
+                title: undefined,
+              })
+            }
           >
             {minutes} min
           </button>
@@ -738,7 +1072,16 @@ function FocusTimer({ tasks }: { tasks: LifeTask[] }) {
                     endsAt: null,
                     remaining: Math.max(0, Math.ceil((s.endsAt - current) / 1000)),
                   }
-                : { ...s, endsAt: current + (s.remaining || s.minutes * 60) * 1000 },
+                : {
+                    ...s,
+                    endsAt: current + (s.remaining || s.minutes * 60) * 1000,
+                    sessionId: s.remaining > 0 && s.sessionId ? s.sessionId : uid("focus"),
+                    title:
+                      s.remaining > 0 && s.title
+                        ? s.title
+                        : useEmber.getState().tasks.find((t) => t.id === s.taskId)?.title ||
+                          "Open focus",
+                  },
             );
           }}
         >
@@ -749,7 +1092,15 @@ function FocusTimer({ tasks }: { tasks: LifeTask[] }) {
           type="button"
           aria-label="Reset focus timer"
           className="task-icon"
-          onClick={() => setFocus({ ...focus, endsAt: null, remaining: focus.minutes * 60 })}
+          onClick={() =>
+            setFocus({
+              ...focus,
+              endsAt: null,
+              remaining: focus.minutes * 60,
+              sessionId: undefined,
+              title: undefined,
+            })
+          }
         >
           <RotateCcw className="size-5" />
         </button>

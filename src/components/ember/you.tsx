@@ -19,6 +19,7 @@ export function You() {
   const [habitKind, setHabitKind] = useState<Habit["kind"]>("check");
   const [habitTarget, setHabitTarget] = useState("1");
   const [backupOpen, setBackupOpen] = useState(false);
+  const [pastedBackup, setPastedBackup] = useState("");
   const [confirmFresh, setConfirmFresh] = useState(false);
   const [habitBad, setHabitBad] = useState(false);
   const [habitShake, setHabitShake] = useState(0);
@@ -57,6 +58,8 @@ export function You() {
           <button type="button" onClick={exportBackup} className="press h-12 rounded-full bg-raised text-sm">
             Download backup
           </button>
+          <button type="button" onClick={() => void shareBackup()} className="press h-12 rounded-full bg-raised text-sm">Share backup file</button>
+          <button type="button" onClick={() => void copyBackup()} className="press h-12 rounded-full bg-raised text-sm">Copy backup text</button>
           <button
             ref={backupRef}
             type="button"
@@ -85,6 +88,7 @@ export function You() {
               });
             }}
           />
+          <details className="task-tools-disclosure"><summary>Restore from pasted text</summary><form className="mt-3 flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void restoreBackup(new File([pastedBackup], "backup.json", { type: "application/json" })).then((result) => { if (result === "ok") { setPastedBackup(""); setBackupOpen(false); } }); }}><label className="task-field"><span>Backup JSON</span><textarea rows={5} value={pastedBackup} onChange={(e) => setPastedBackup(e.target.value)} /></label><p className="text-sm text-muted">Restoring replaces the logs on this browser. Download a backup first if you want to keep them.</p><button type="submit" disabled={!pastedBackup.trim()} className="task-small-action">Restore pasted backup</button></form></details>
           <button type="button" onClick={() => state.loadSample()} className="h-11 text-sm text-muted">
             Reload the sample month
           </button>
@@ -454,6 +458,8 @@ function sliceOf(): DataSlice {
   const s = useEmber.getState();
   return {
     tasks: s.tasks,
+    taskLists: s.taskLists,
+    focusHistory: s.focusHistory,
     usingSample: s.usingSample,
     profile: s.profile,
     targets: s.targets,
@@ -479,6 +485,20 @@ function sliceOf(): DataSlice {
     experiments: s.experiments,
     bumps: s.bumps,
   };
+}
+
+async function shareBackup() {
+  const file = new File([JSON.stringify(sliceOf(), null, 2)], "lalife-backup.json", { type: "application/json" });
+  try {
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: "Lalife backup" }); return; }
+    exportBackup();
+    toast("Backup downloaded. Move the file to your other device and restore it there.");
+  } catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) toast("Sharing is unavailable here. Use Download backup instead."); }
+}
+
+async function copyBackup() {
+  try { await navigator.clipboard.writeText(JSON.stringify(sliceOf())); toast("Backup copied. Paste it into Restore from pasted text on your other device."); }
+  catch { toast("Copying is unavailable here. Use Download backup instead."); }
 }
 
 function exportBackup() {

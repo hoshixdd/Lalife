@@ -896,3 +896,22 @@ h1 {
 .life-tasks .text-primary, .task-preview .text-primary { color: var(--task-ink); }
 .life-tasks .text-danger, .task-preview .text-danger { color: var(--task-danger); }
 @media (max-width:360px) { .task-editor .grid-cols-2 { grid-template-columns:minmax(0,1fr); } }
+
+.task-tools-disclosure { border-top:1px solid var(--color-border); padding-top:1rem; }
+.task-tools-disclosure > summary { min-height:2.75rem; cursor:pointer; font-weight:600; font-size:0.9rem; }
+.task-small-action { display:inline-flex; align-items:center; justify-content:center; gap:0.4rem; min-height:2.75rem; padding:0.5rem 0.9rem; border:1px solid var(--color-border); border-radius:0.75rem; color:var(--color-fg); background:var(--color-surface); font-size:0.85rem; font-weight:600; }
+.task-small-action:disabled, .life-tasks button:disabled { opacity:0.45; cursor:default; }
+.task-bulk { padding:1rem; border-radius:1rem; background:var(--color-raised); }
+.task-reorder-toggle { display:flex; min-height:2.75rem; gap:0.4rem; align-items:center; font-size:0.75rem; color:var(--color-muted); cursor:grab; }
+.task-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:0.15rem; }
+.task-calendar-day { display:flex; min-width:0; min-height:3rem; flex-direction:column; justify-content:center; align-items:center; gap:0.15rem; border-radius:0.65rem; color:var(--color-fg); font-size:0.9rem; }
+.task-calendar-day.is-active { background:var(--color-raised); box-shadow:inset 0 0 0 1.5px var(--task-ink); font-weight:700; }
+.task-calendar-day[aria-current=date] { text-decoration:underline; text-underline-offset:0.25em; }
+.task-calendar-day.is-outside { color:var(--color-muted); }
+.task-agenda-item { border-bottom:1px solid var(--color-border); }
+.task-agenda-item:last-child { border-bottom:0; }
+.task-agenda-item .task-row { border-bottom:0; }
+.task-row[draggable=true]:active { cursor:grabbing; }
+@media (max-width:360px) { .life-tasks .task-views button { font-size:0.7rem; } }
+@media (hover:hover) { .task-calendar-day:hover, .task-small-action:not(:disabled):hover { background:var(--color-raised); } }
+.task-calendar h2 { scroll-margin-top:4rem; }

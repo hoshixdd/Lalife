@@ -1,4 +1,4 @@
-import type { LifeTask } from "./tasks";
+import type { LifeTask, CustomTaskList, FocusSession } from "./tasks";
 export type Unit = "lb" | "kg";
 export type Goal = "strength" | "lean" | "endurance" | "consistency";
 export type Pattern = "push" | "pull" | "legs" | "core" | "conditioning";
@@ -268,6 +268,8 @@ export type ActivityDraft = {
 
 export type DataSlice = {
   tasks: LifeTask[];
+  taskLists: CustomTaskList[];
+  focusHistory: FocusSession[];
   usingSample: boolean;
   profile: Profile;
   targets: Targets;

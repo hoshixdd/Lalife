@@ -14,4 +14,4 @@ React and TanStack Start with Zustand browser persistence. Preserve the existing
 Lalife is the repository name; Ember remains the existing in-app identity. Preserve the incumbent warm palette, mobile companion layout, typography, and controls during this feature addition.
 
 ## Open Decisions
-No rename or visual redesign was requested. Cloud sync and background notifications are outside the approved task hub.
+No rename or visual redesign was requested. The user chose to keep data private with no accounts and use backup sharing for device transfers. Implement task calendars, time blocks, custom lists, ordering, bulk actions, focus history, recurring-task controls, and reminders checked while the app is open. Closed-app push alerts and online sync remain outside this scope.

@@ -1,4 +1,4 @@
-import { cleanTasks } from "./tasks";
+import { cleanTasks, cleanTaskLists, cleanFocusHistory } from "./tasks";
 import { buildFresh } from "./sample";
 import { DEFAULT_WEEK } from "./world";
 import type { DataSlice, Experiment, ExperimentOutcome, Goal, Unit } from "./types";
@@ -45,7 +45,9 @@ export function withDefaults(data: Partial<DataSlice>): DataSlice {
     intention: data.profile?.intention ?? "",
   });
   return {
-    tasks: cleanTasks(data.tasks),
+    taskLists: cleanTaskLists(data.taskLists),
+    focusHistory: cleanFocusHistory(data.focusHistory),
+    tasks: cleanTasks(data.tasks, cleanTaskLists(data.taskLists)),
     usingSample: Boolean(data.usingSample),
     profile: {
       name: data.profile?.name ?? fresh.profile.name,

@@ -1,4 +1,4 @@
-import { cleanTasks, toggleLifeTask, type LifeTask } from "./tasks";
+import { cleanTasks, cleanFocusHistory, toggleLifeTask, skipLifeTask, editTaskSeries, reorderLifeTasks, TASK_LISTS, type FocusSession, type LifeTask } from "./tasks";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { bootDate } from "./clock";
@@ -47,7 +47,14 @@ type Ui = {
 };
 
 type Actions = {
-  saveTask: (task: LifeTask) => void;
+  saveTask: (task: LifeTask, scope?: "single" | "series") => void;
+  skipTask: (id: string) => void;
+  reorderTasks: (from: string, before: string) => void;
+  bulkTasks: (ids: string[], action: "complete" | "move" | "reschedule", value?: string) => void;
+  saveTaskList: (id: string | null, name: string) => boolean;
+  removeTaskList: (id: string) => void;
+  addFocusSession: (session: FocusSession) => void;
+  markTaskReminder: (id: string, token: string) => void;
   toggleTask: (id: string) => void;
   removeTask: (id: string) => void;
   restoreTask: (task: LifeTask) => void;
@@ -153,12 +160,45 @@ export const useEmber = create<EmberState>()(
       rest: null,
       composer: null,
 
-      saveTask: (task) => {
-        const clean = cleanTasks([task])[0];
+      saveTask: (task, scope = "single") => {
+        const state = get();
+        const clean = cleanTasks([task], state.taskLists)[0];
         if (!clean) return;
-        set({ tasks: get().tasks.some((t) => t.id === clean.id) ? get().tasks.map((t) => t.id === clean.id ? clean : t) : [...get().tasks, clean] });
+        const original = state.tasks.find((t) => t.id === clean.id);
+        const exists = Boolean(original);
+        if (original && scope === "single" && (original.repeat !== "none" || original.recurrenceBase)) clean.recurrenceBase = original.recurrenceBase ?? { ...original, recurrenceBase: undefined };
+        if (scope === "series") clean.recurrenceBase = undefined;
+        if (!exists) clean.order = Math.max(0, ...state.tasks.map((t) => t.order ?? 0)) + 1;
+        set({ tasks: exists ? scope === "series" ? editTaskSeries(state.tasks, clean) : state.tasks.map((t) => t.id === clean.id ? clean : t) : [...state.tasks, clean] });
       },
       toggleTask: (id) => set({ tasks: toggleLifeTask(get().tasks, id, dayKey(), uid("task")) }),
+      skipTask: (id) => set({ tasks: skipLifeTask(get().tasks, id, dayKey(), uid("task")) }),
+      reorderTasks: (from, before) => set({ tasks: reorderLifeTasks(get().tasks, from, before) }),
+      bulkTasks: (ids, action, value = "") => {
+        const state = get();
+        const selected = new Set(ids);
+        let tasks = state.tasks;
+        if (action === "complete") {
+          for (const id of ids) if (tasks.some((t) => t.id === id && !t.completedAt)) tasks = toggleLifeTask(tasks, id, dayKey(), uid("task"));
+        } else tasks = cleanTasks(tasks.map((t) => !selected.has(t.id) || t.completedAt ? t : action === "move" ? { ...t, list: value, recurrenceBase: t.recurrenceBase ?? (t.repeat !== "none" ? { ...t, recurrenceBase: undefined } : undefined) } : { ...t, due: value, reminderSentFor: "", recurrenceBase: t.recurrenceBase ?? (t.repeat !== "none" ? { ...t, recurrenceBase: undefined } : undefined) }), state.taskLists);
+        set({ tasks });
+      },
+      saveTaskList: (id, name) => {
+        const clean = name.trim().slice(0, 50);
+        const state = get();
+        const duplicate = [...Object.values(TASK_LISTS), ...state.taskLists.filter((l) => l.id !== id).map((l) => l.name)].some((label) => label.toLowerCase() === clean.toLowerCase());
+        if (!clean || duplicate || (!id && state.taskLists.length >= 50)) return false;
+        set({ taskLists: id ? state.taskLists.map((l) => l.id === id ? { ...l, name: clean } : l) : [...state.taskLists, { id: uid("list"), name: clean }] });
+        return true;
+      },
+      removeTaskList: (id) => {
+        set({ taskLists: get().taskLists.filter((l) => l.id !== id), tasks: get().tasks.map((t) => ({ ...t, list: t.list === id ? "personal" : t.list, recurrenceBase: t.recurrenceBase ? { ...t.recurrenceBase, list: t.recurrenceBase.list === id ? "personal" : t.recurrenceBase.list } : undefined })) });
+      },
+      addFocusSession: (session) => {
+        const clean = cleanFocusHistory([session])[0];
+        if (clean && !get().focusHistory.some((s) => s.id === clean.id)) set({ focusHistory: [...get().focusHistory, clean].slice(-5000) });
+      },
+      markTaskReminder: (id, token) => set({ tasks: get().tasks.map((t) => t.id === id ? { ...t, reminderSentFor: token } : t) }),
       removeTask: (id) => set({ tasks: get().tasks.filter((t) => t.id !== id) }),
       restoreTask: (task) => { if (!get().tasks.some((t) => t.id === task.id)) set({ tasks: [...get().tasks, task] }); },
       setTab: (tab) => set({ tab, sessionOpen: false, recordOpen: false, recordSport: null }),
@@ -692,6 +732,8 @@ export const useEmber = create<EmberState>()(
       skipHydration: true,
       partialize: (s) => ({
         tasks: s.tasks,
+        taskLists: s.taskLists,
+        focusHistory: s.focusHistory,
         usingSample: s.usingSample,
         profile: s.profile,
         targets: s.targets,
