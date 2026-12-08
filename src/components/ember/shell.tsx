@@ -140,7 +140,7 @@ function DesktopRail() {
     <div className="clay-brand"><span className="clay-brand-mark"><Sparkles size={25} strokeWidth={1.6} /></span><div><strong>Ember</strong><span>A little everyday care</span></div></div>
     <nav aria-label="Sections" role="tablist" className="clay-side-nav">{NAV.map((item) => { const Icon = item.icon; const active = item.id === "train" ? inTrain(tab) : tab === item.id; return <button key={item.id} type="button" role="tab" aria-label={item.label} aria-selected={active} onClick={() => setTab(item.id)}><span className="clay-nav-icon"><Icon size={20} strokeWidth={1.7} /></span><span>{item.label}</span>{active && <span className="clay-nav-dot" />}</button>; })}</nav>
     <div className="clay-rail-note"><Heart size={18} /><p>Good days start<br />with small things.</p></div>
-    <button type="button" className="clay-profile" onClick={() => setTab("you")}><span className="clay-avatar">{(name.trim()[0] || "Y").toUpperCase()}</span><span><strong>{name || "Your space"}</strong><small>Make yourself at home</small></span><ArrowUpRight size={15} /></button>
+    <button type="button" className="clay-profile" onClick={() => setTab("you")}><span className="clay-avatar">{(name.trim()[0] || "Y").toUpperCase()}</span><span><strong>{name || "Your space"}</strong><small>Your space</small></span><ArrowUpRight size={15} /></button>
     <p className="clay-local-note"><ShieldCheck size={13} />Private, on this device</p>
   </aside>;
 }

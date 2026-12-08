@@ -18,3 +18,6 @@ The user approved a redesign blending soft clay, Oyasumi, and Gentler Streak ref
 
 ## Everyday shortcuts
 Reusable routines store up to 20 steps and create independent dated tasks. Routines transfer in backups. Quick capture is available across sections with Ctrl/Cmd+K. Quick rescheduling changes only the selected recurring occurrence. Personal setup replaces sample health logs while retaining tasks, lists, routines, and focus history.
+
+## Typography
+Use native Apple system typography on Apple devices, with locally bundled Inter Variable as the fallback on other platforms. One family, 17px base, clear text roles, legible captions, moderate tracking, and tabular numbers for data. The Inter OFL notice is kept in public/fonts.

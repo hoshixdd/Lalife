@@ -27,17 +27,6 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      { rel: "preconnect", href: "https://api.fontshare.com" },
-      { rel: "preconnect", href: "https://cdn.fontshare.com", crossOrigin: "anonymous" },
-      {
-        rel: "preload",
-        as: "style",
-        href: "https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap",
-      },
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: clayCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },

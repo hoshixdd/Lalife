@@ -366,3 +366,76 @@ body { background: var(--color-canvas); }
 }
 .quick-capture-trigger.above-rest { bottom: calc(152px + env(safe-area-inset-bottom)); }
 @media (min-width:64rem) { .quick-capture-trigger.above-rest { bottom: 85px; } }
+/* iOS-inspired type roles. Apple devices use their native system face;
+   the bundled, OFL-licensed Inter variable face supports other platforms. */
+@font-face {
+  font-family: "Lalife Sans";
+  src: url("/fonts/InterVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --type-large-title: 2rem;
+  --type-title: 1.647rem;
+  --type-section: 1.294rem;
+  --type-headline: 1rem;
+  --type-body: 1rem;
+  --type-callout: .941rem;
+  --type-subhead: .882rem;
+  --type-footnote: .765rem;
+  --type-caption: .706rem;
+  --type-tab: .647rem;
+}
+html { font-optical-sizing: auto; font-synthesis: none; }
+body, button, input, select, textarea { font-family: var(--font-sans); }
+.ember-phone { font-weight: 400; letter-spacing: -.012em; line-height: 1.45; }
+.ember-phone h1 { font-size: var(--type-large-title); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; text-wrap: pretty; }
+.ember-phone :is(h2,h3) { font-weight: 600; letter-spacing: -.018em; line-height: 1.25; }
+.ember-phone .text-sm { font-size: var(--type-subhead); line-height: 1.4; }
+.ember-phone .text-xs { font-size: var(--type-footnote); line-height: 1.4; letter-spacing: -.005em; }
+.ember-phone :is(input,select,textarea) { font-size: var(--type-body); line-height: 1.35; letter-spacing: -.012em; }
+.ember-phone .ember-label { font-size: var(--type-footnote); font-weight: 400; letter-spacing: 0; line-height: 1.4; text-transform: none; }
+.clay-today-header h1 { margin-top: 10px; margin-bottom: 8px; }
+.clay-today-header > div > p:last-child, .clay-section-heading > p, .clay-section-heading > div > p:not(.ember-label) { font-size: var(--type-callout); line-height: 1.4; letter-spacing: -.012em; }
+.clay-date { font-size: var(--type-footnote); font-weight: 500; letter-spacing: 0; }
+.clay-welcome .clay-welcome-copy h2 { font-size: var(--type-section); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
+.clay-welcome-compact .clay-welcome-copy > p { font-size: var(--type-subhead); line-height: 1.4; letter-spacing: -.01em; }
+.clay-gentle-tag { font-size: var(--type-caption); font-weight: 500; letter-spacing: 0; }
+.daily-essentials strong { font-size: var(--type-subhead); line-height: 1.3; font-weight: 600; letter-spacing: -.012em; }
+.daily-essentials small { font-size: var(--type-footnote); line-height: 1.35; letter-spacing: -.005em; }
+.ember-phone .task-preview h2, .welcome-invite h2 { font-size: var(--type-headline); font-weight: 600; letter-spacing: -.012em; }
+.welcome-invite p { font-size: var(--type-footnote); line-height: 1.45; }
+.clay-day-pills > span { font-size: var(--type-caption); font-weight: 500; letter-spacing: -.005em; }
+.clay-primary-button, .ember-phone .glass-cta { font-size: var(--type-callout); font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+.ember-phone .task-small-action, .task-tools-disclosure > summary, .task-row > div > button.flex-1 { font-size: var(--type-subhead); font-weight: 500; letter-spacing: -.01em; line-height: 1.35; }
+.task-field > span, .welcome-form legend { font-size: var(--type-footnote); font-weight: 500; letter-spacing: 0; }
+.task-views button { font-size: var(--type-footnote); font-weight: 500; line-height: 1.25; letter-spacing: -.005em; }
+.ember-tabbar .tab-label { font-size: var(--type-tab); font-weight: 500; line-height: 1.2; letter-spacing: 0; }
+.quick-capture-trigger { font-size: var(--type-footnote); font-weight: 500; }
+.ember-phone .quick-reschedule > button { font-size: var(--type-footnote); font-weight: 400; }
+.clay-task-art > span, .clay-study-note { font-size: var(--type-caption); line-height: 1.4; }
+.routine-saved h3 { font-size: var(--type-headline); font-weight: 600; }
+.routine-saved p, .routine-saved > ul { font-size: var(--type-subhead); line-height: 1.4; }
+.ember-phone .hero-num { font-size: 2.588rem; font-weight: 600; letter-spacing: -.025em; line-height: 1.05; }
+.ember-phone .dial-num { font-weight: 600; letter-spacing: -.02em; }
+.ember-phone .hero-unit { top: 0; font-size: var(--type-footnote); font-weight: 400; letter-spacing: 0; }
+.task-focus [role="timer"] { font-size: 2.824rem; font-weight: 500; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.clay-insights h2 { font-size: var(--type-headline); font-weight: 600; letter-spacing: -.015em; }
+.clay-rhythm dd { font-size: 1.647rem; font-weight: 600; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.clay-rhythm dt, .clay-insights header p, .clay-side-companion > span { font-size: var(--type-caption); line-height: 1.4; letter-spacing: 0; }
+.clay-side-companion p { font-size: var(--type-footnote); font-weight: 500; }
+.clay-rhythm dd span.font-sans { font-size: var(--type-caption); font-weight: 400; letter-spacing: 0; }
+.clay-side-nav button { font-size: var(--type-callout); font-weight: 500; letter-spacing: -.01em; }
+.clay-brand strong { letter-spacing: -.03em; font-weight: 650; }
+.clay-brand > div > span, .clay-profile small, .clay-appbar, .clay-appbar > span, .clay-local-note { font-size: var(--type-caption); letter-spacing: 0; line-height: 1.35; }
+.clay-profile strong { font-size: var(--type-subhead); font-weight: 600; }
+@media (max-width:380px) {
+ .task-views button { font-size: var(--type-caption); }
+ .clay-day-pills { gap: 8px; }
+ .clay-day-pills > span { font-size: var(--type-caption); }
+ .clay-welcome .clay-welcome-copy h2 { font-size: 1.176rem; }
+ .clay-primary-button { font-size: var(--type-subhead); }
+}
+.clay-task-art { flex-direction: column; justify-content: center; }
+.clay-task-art > span:not(.samoyed) { position: static; display: block; width: 100%; text-align: center; white-space: normal; margin-top: 4px; }

@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: -apple-system, "SF Pro Text", "SF Pro Display", system-ui, "Satoshi", sans-serif;
-  --font-display: -apple-system, "SF Pro Display", "SF Pro Text", system-ui, "Satoshi", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Lalife Sans", "Segoe UI", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "Lalife Sans", "Segoe UI", sans-serif;
 
   --color-canvas: #fbf6ee;
   --color-bg: #fbf6ee;
@@ -40,7 +40,7 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-family: -apple-system, "SF Pro Display", "SF Pro Text", system-ui, "Satoshi", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Lalife Sans", "Segoe UI", sans-serif;
     font-size: 17px;
     -webkit-text-size-adjust: 100%;
     text-underline-offset: 0.2em;
