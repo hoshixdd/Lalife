@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { Apple, ChevronLeft, ChevronRight, Coffee, Moon, Utensils } from "./icons";
 import { toast } from "sonner";
@@ -37,8 +38,10 @@ export function Fuel() {
 
   useEffect(() => {
     const openLog = () => setOpen(true);
+    const find = (e: Event) => { const hit=(e as CustomEvent).detail;if(hit?.kind!=="Meal")return;flushSync(()=>setDate(hit.date));document.getElementById(`meal-${hit.id}`)?.scrollIntoView({block:"center"}); };
+    window.addEventListener("ember-search-result",find);
     window.addEventListener("ember-fuel-log", openLog);
-    return () => window.removeEventListener("ember-fuel-log", openLog);
+    return () => { window.removeEventListener("ember-fuel-log", openLog); window.removeEventListener("ember-search-result", find); };
   }, []);
 
   const suggest = () => {
@@ -132,7 +135,7 @@ export function Fuel() {
             ) : (
               <ul className="mt-2 flex flex-col">
                 {items.map((m) => (
-                  <MealRow key={m.id} name={m.name} slot={slotRow.id} detail={`${m.protein}p · ${m.carbs}c · ${m.fat}f · ${m.kcal} kcal`} onRemove={() => removeMeal(m.id)} />
+                  <MealRow id={m.id} key={m.id} name={m.name} slot={slotRow.id} detail={`${m.protein}p · ${m.carbs}c · ${m.fat}f · ${m.kcal} kcal`} onRemove={() => removeMeal(m.id)} />
                 ))}
               </ul>
             )}
@@ -227,11 +230,13 @@ function Plate({ slot }: { slot: MealSlot }) {
 }
 
 function MealRow({
+  id,
   name,
   slot,
   detail,
   onRemove,
 }: {
+  id: string;
   name: string;
   slot: MealSlot;
   detail: string;
@@ -242,7 +247,7 @@ function MealRow({
   const [x, setX] = useState(0);
   const start = useRef(0);
   return (
-    <li className="relative overflow-hidden border-t border-border">
+    <li id={`meal-${id}`} className="relative overflow-hidden border-t border-border">
       <div className="absolute inset-y-0 right-0 flex w-24 items-center justify-center bg-[var(--color-move)] font-semibold text-white">
         Remove
       </div>

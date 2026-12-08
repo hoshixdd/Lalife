@@ -24,3 +24,6 @@ Use native Apple system typography on Apple devices, with locally bundled Inter 
 
 ## Expressive visual direction
 Rounded Nunito display headings and data numerals pair with precise system/Inter body text. Phosphor duotone icons unify semantic symbols across the application; navigation uses home, checklist, barbell, books, bowl, and profile symbols. Today composes one expressive headline with the Samoyed and keeps the next task directly below. Tactile feedback respects reduced motion.
+
+## Planning, reflection, and companion space
+Day plans keep up to three priorities with optional time blocks. Recaps count logged task completions, habit goals, and finished focus sessions in seven-day windows. The named Samoyed responds to greetings; its room reflects real completed tasks, focus sessions, and non-sample habit days. Greetings and skipped tasks never grant progress. Search covers tasks, routines, workouts, and meals with direct destinations. Plans and companion names are included in persistence and backups; old backups default to an empty plan and unnamed companion.

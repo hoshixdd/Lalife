@@ -422,6 +422,8 @@ export function buildSample(now = new Date()): DataSlice {
   return {
     tasks: [],
     routines: [],
+    dayPlans: [],
+    companionName: "",
     taskLists: [],
     focusHistory: [],
     usingSample: true,
@@ -455,6 +457,8 @@ export function buildFresh(profile: { name: string; units: Unit; goal: Goal; int
   return {
     tasks: [],
     routines: [],
+    dayPlans: [],
+    companionName: "",
     taskLists: [],
     focusHistory: [],
     usingSample: false,

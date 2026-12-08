@@ -1,4 +1,4 @@
-import { Companion } from "./companion";
+import { DailyHub, CompanionGreeting } from "./life-hub";
 import { useCompanionMood, useFocusSnapshot, openFocus } from "./use-companion";
 import { TaskPreview } from "./tasks";
 import { useState } from "react";
@@ -86,8 +86,9 @@ export function Today() {
       <header className="clay-today-header"><div><p className="clay-date"><Sun size={15} />{formatDay(today, "long")}</p><p className="clay-hello">{hello}</p></div><button type="button" className="clay-avatar clay-mobile-profile" aria-label="Open your profile" onClick={() => state.setTab("you")}>{(name[0] || "Y").toUpperCase()}</button></header>
       <section className="clay-welcome clay-welcome-compact" aria-label="Your daily companion">
         <div className="clay-welcome-copy"><span className="clay-gentle-tag"><Heart size={13} />At your own pace</span><h1>{mood === "celebrate" ? <>Small wins.<br />Big smiles.</> : mood === "sleep" ? <>Slow down.<br />Settle in.</> : mood === "focus" ? <>Your time.<br />One thing.</> : <>A little care.<br />A better day.</>}</h1><p>{mood === "celebrate" ? "You made progress today. Take a moment to enjoy it." : mood === "sleep" ? "The rest can wait. A gentler pace is welcome here." : mood === "focus" ? "Your focus timer is running. Let the other things wait." : checkin ? "Your check-in is saved. Follow your own rhythm today." : "How are you feeling? Make a little space for yourself."}</p><button type="button" className="clay-primary-button" onClick={() => setCheckOpen(true)}>{checkin ? "Edit check-in" : "Check in"}<ArrowUpRight size={17} /></button></div>
-        <div className="clay-companion-art"><Companion mood={mood} /></div>
+        <CompanionGreeting className="clay-companion-art" mood={mood} />
       </section>
+      <DailyHub />
       <TaskPreview />
       <DailyEssentials />
       <FirstRun />

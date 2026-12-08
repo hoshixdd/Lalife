@@ -1,3 +1,4 @@
+import { LifeSearch } from "./life-search";
 import { QuickCapture } from "./task-shortcuts";
 import { Companion } from "./companion";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -269,6 +270,7 @@ function Phone() {
       <NowPlaying />
       <div className="ember-edge-top" aria-hidden="true" />
       <div className="ember-edge-bot" aria-hidden="true" />
+      <LifeSearch />
       <QuickCapture />
       <Fab />
       <Nav compact={compact} />

@@ -31,6 +31,18 @@ export function RoutineManager() {
   const [id, setId] = useState<string | null>(null);
   const [date, setDate] = useState(dayKey);
   const [error, setError] = useState("");
+  useEffect(() => {
+    const show = (e: Event) => {
+      const hit = (e as CustomEvent).detail;
+      if(hit?.kind !== "Routine") return;
+      const routine = useEmber.getState().routines.find((r)=>r.id===hit.id);
+      if(!routine) return;
+      setId(routine.id);setName(routine.name);setSteps(routine.steps.join("\n"));setError("");
+      const details = document.querySelector<HTMLDetailsElement>(".routine-manager");
+      if(details){details.open=true;details.querySelector("form")?.scrollIntoView({block:"start"});}
+    };
+    window.addEventListener("ember-search-result",show);return()=>window.removeEventListener("ember-search-result",show);
+  }, []);
   const edit = (routine: Omit<TaskRoutine, "id"> & { id?: string }) => {
     setName(routine.name);
     setSteps(routine.steps.join("\n"));
@@ -213,8 +225,10 @@ export function QuickCapture() {
         setOpen(true);
       }
     };
+    const capture = () => { setDate(dayKey(new Date())); setOpen(true); };
+    window.addEventListener("ember-quick-capture", capture);
     window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
+    return () => { window.removeEventListener("keydown", key); window.removeEventListener("ember-quick-capture", capture); };
   }, []);
   return (
     <>

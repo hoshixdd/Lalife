@@ -1,3 +1,4 @@
+import { cleanDayPlans } from "./life-hub";
 import { cleanRoutines } from "./routines";
 import { cleanTasks, cleanTaskLists, cleanFocusHistory } from "./tasks";
 import { buildFresh } from "./sample";
@@ -47,6 +48,8 @@ export function withDefaults(data: Partial<DataSlice>): DataSlice {
   });
   return {
     routines: cleanRoutines(data.routines),
+    dayPlans: cleanDayPlans(data.dayPlans),
+    companionName: typeof data.companionName === "string" ? data.companionName.trim().slice(0,30) : "",
     taskLists: cleanTaskLists(data.taskLists),
     focusHistory: cleanFocusHistory(data.focusHistory),
     tasks: cleanTasks(data.tasks, cleanTaskLists(data.taskLists)),

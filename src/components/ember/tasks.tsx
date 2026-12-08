@@ -71,17 +71,20 @@ function useTaskToday() {
 
 export function TaskPreview() {
   const tasks = useEmber((s) => s.tasks);
+  const plans = useEmber((s) => s.dayPlans);
   const setTab = useEmber((s) => s.setTab);
   const today = useTaskToday();
   const due = tasks.filter((t) => !t.completedAt && t.due && t.due <= today).sort((a, b) => a.due.localeCompare(b.due) || Number(b.priority === "high") - Number(a.priority === "high"));
+  const chosen = plans.find((p)=>p.date===today)?.picks.filter((id)=>tasks.some((t)=>t.id===id));
+  const preview = chosen?.length ? chosen.flatMap((id)=>{const t=tasks.find((t)=>t.id===id);return t?[t]:[];}) : due.slice(0,2);
   const overdue = due.filter((t) => t.due < today).length;
   return (
     <Card className="task-preview">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Your next small step.</h2>
+          <h2 className="text-lg font-semibold">{chosen?.length ? "Your priorities" : "Your next small step."}</h2>
           <p className="mt-1 text-sm text-muted">
-            {due.length
+            {chosen?.length ? `${preview.filter((t)=>t.completedAt&&!t.skipped).length} of ${preview.length} priorities complete` : due.length
               ? `${due.length} to do today${overdue ? ` · ${overdue} overdue` : ""}`
               : "Make a little space for what matters."}
           </p>
@@ -95,10 +98,10 @@ export function TaskPreview() {
           <ArrowRight className="size-5" />
         </button>
       </div>
-      {due.slice(0, 2).map((task) => (
+      {preview.map((task) => (
         <TaskRow key={task.id} task={task} today={today} onEdit={() => setTab("tasks")} />
       ))}
-      {!due.length && (
+      {!preview.length && (
         <button
           type="button"
           className="mt-3 flex min-h-11 items-center gap-2 font-semibold text-primary"
@@ -134,6 +137,10 @@ export function TaskHub() {
   const [query, setQuery] = useState("");
   const [quick, setQuick] = useState("");
   const [editing, setEditing] = useState<LifeTask | null>(null);
+  useEffect(() => {
+    const show = (e: Event) => { const hit=(e as CustomEvent).detail; if(hit?.kind!=="Task")return; const task=useEmber.getState().tasks.find((t)=>t.id===hit.id);if(task)setEditing(task); };
+    window.addEventListener("ember-search-result",show);return()=>window.removeEventListener("ember-search-result",show);
+  },[]);
   const input = useRef<HTMLInputElement>(null);
   const pending = tasks.filter((t) => !t.completedAt);
   const doneToday = tasks.filter(

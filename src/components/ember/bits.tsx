@@ -348,6 +348,34 @@ export function Sheet({
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [snap, setSnap] = useState<"half" | "full">("full");
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const panel = document.querySelector<HTMLElement>('#ember-sheet-root [role="dialog"]');
+    if (!panel) return;
+    const root = document.getElementById("ember-sheet-root");
+    const phone = root?.parentElement;
+    const frame = phone?.parentElement;
+    const siblings = [
+      ...Array.from(phone?.children ?? []).filter((el)=>el!==root),
+      ...Array.from(frame?.children ?? []).filter((el)=>el!==phone),
+    ].filter((el): el is HTMLElement => el instanceof HTMLElement);
+    const originalInert = siblings.map((el)=>({el,inert:el.inert}));
+    siblings.forEach((el)=>{el.inert=true;});
+
+    const controls = () => [...panel.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href],[tabindex="0"]')].filter((el)=>el.offsetParent!==null);
+    if (!panel.contains(document.activeElement)) controls()[0]?.focus();
+    const trap = (e: KeyboardEvent) => {
+      if(e.key !== "Tab") return;
+      const items=controls();const first=items[0];const last=items[items.length-1];
+      if(!first){e.preventDefault();return;}
+      if(e.shiftKey && (document.activeElement===first || !panel.contains(document.activeElement))){e.preventDefault();last.focus();}
+      else if(!e.shiftKey && (document.activeElement===last || !panel.contains(document.activeElement))){e.preventDefault();first.focus();}
+    };
+    document.addEventListener("keydown",trap);
+    return () => {document.removeEventListener("keydown",trap);originalInert.forEach(({el,inert})=>{el.inert=inert;});if(previous?.isConnected && !previous.closest('[role="dialog"]'))previous.focus();else [...document.querySelectorAll<HTMLElement>('[role="tab"][aria-selected="true"]')].find((el)=>el.offsetParent!==null)?.focus();};
+  }, [open]);
+
 
   useEffect(() => {
     if (!open) return;

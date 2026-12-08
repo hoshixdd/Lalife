@@ -1,3 +1,4 @@
+import { cleanDayPlans, planTasks, type TimeSlot } from "./life-hub";
 import { cleanRoutines, instantiateRoutine, type TaskRoutine } from "./routines";
 import { cleanTasks, cleanFocusHistory, toggleLifeTask, skipLifeTask, editTaskSeries, reorderLifeTasks, TASK_LISTS, type FocusSession, type LifeTask } from "./tasks";
 import { create } from "zustand";
@@ -48,6 +49,8 @@ type Ui = {
 };
 
 type Actions = {
+  saveDayPlan: (date: string, picks: string[], slots: Record<string, TimeSlot>) => string | null;
+  nameCompanion: (name: string) => void;
   saveRoutine: (routine: TaskRoutine) => boolean;
   removeRoutine: (id: string) => void;
   launchRoutine: (id: string, date: string) => number;
@@ -165,6 +168,13 @@ export const useEmber = create<EmberState>()(
       rest: null,
       composer: null,
 
+      saveDayPlan: (date, picks, slots) => {
+        const result = planTasks(get().tasks,date,picks,slots);
+        if(result.error || !result.tasks || !result.plan) return result.error || "Could not save your plan.";
+        set({tasks:result.tasks,dayPlans:cleanDayPlans([...get().dayPlans.filter((p)=>p.date!==date),result.plan])});
+        return null;
+      },
+      nameCompanion: (name) => set({companionName:name.trim().slice(0,30)}),
       saveRoutine: (routine) => {
         const state = get();
         const clean = cleanRoutines([routine])[0];
@@ -183,8 +193,8 @@ export const useEmber = create<EmberState>()(
         return tasks.length;
       },
       personalize: (profile) => {
-        const { tasks, taskLists, focusHistory, routines } = get();
-        set({ ...buildFresh(profile), tasks, taskLists, focusHistory, routines, tab: "today", sessionOpen: false, recordOpen: false, rest: null, composer: null });
+        const { tasks, taskLists, focusHistory, routines, dayPlans, companionName } = get();
+        set({ ...buildFresh(profile), tasks, taskLists, focusHistory, routines, dayPlans, companionName, tab: "today", sessionOpen: false, recordOpen: false, rest: null, composer: null });
       },
       saveTask: (task, scope = "single") => {
         const state = get();
@@ -759,6 +769,8 @@ export const useEmber = create<EmberState>()(
       partialize: (s) => ({
         tasks: s.tasks,
         routines: s.routines,
+        dayPlans: s.dayPlans,
+        companionName: s.companionName,
         taskLists: s.taskLists,
         focusHistory: s.focusHistory,
         usingSample: s.usingSample,

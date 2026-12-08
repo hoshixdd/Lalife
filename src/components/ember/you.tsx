@@ -1,3 +1,4 @@
+import { CompanionCorner } from "./life-hub";
 import { Companion } from "./companion";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -138,6 +139,7 @@ export function You() {
       <Companion mood="wave" decorative />
       </div>
 
+      <details className="task-tools-disclosure"><summary>Your companion’s corner</summary><CompanionCorner /></details>
       <div className="grid grid-cols-5 gap-3">
         <div className="ember-fire col-span-3 flex flex-col items-center rounded-[28px] px-4 py-6 text-center">
           <Flame days={run} />
@@ -455,6 +457,8 @@ function sliceOf(): DataSlice {
   return {
     tasks: s.tasks,
     routines: s.routines,
+    dayPlans: s.dayPlans,
+    companionName: s.companionName,
     taskLists: s.taskLists,
     focusHistory: s.focusHistory,
     usingSample: s.usingSample,

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { flushSync } from "react-dom";
+import { useEffect, useState } from "react";
 import { Play } from "./icons";
 import { getProgram, volumeOf, weekStats } from "@/lib/ember/metrics";
 import { formatDay, formatDuration, fmt, dayKey } from "@/lib/ember/dates";
@@ -28,6 +29,7 @@ export function Train() {
   const [openId, setOpenId] = useState<string | null>(history[0]?.id ?? null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [peekId, setPeekId] = useState<string | null>(null);
+  useEffect(()=>{ const show=(e:Event)=>{const hit=(e as CustomEvent).detail;if(hit?.kind!=="Workout")return;const workout=useEmber.getState().workouts.find((w)=>w.id===hit.id);if(!workout)return;if(!workout.finishedAt){useEmber.getState().openSession();return;}flushSync(()=>setOpenId(workout.id));document.getElementById(`workout-${workout.id}`)?.scrollIntoView({block:"center"});};window.addEventListener("ember-search-result",show);return()=>window.removeEventListener("ember-search-result",show);},[]);
 
   return (
     <div className="flex flex-col gap-6 px-4 pt-4 pb-8">
@@ -154,7 +156,7 @@ export function Train() {
               const open = openId === w.id;
               const minutes = w.finishedAt ? formatDuration(w.finishedAt - w.startedAt) : "";
               return (
-                <li key={w.id} className="rounded-4xl bg-surface">
+                <li id={`workout-${w.id}`} key={w.id} className="rounded-4xl bg-surface">
                   <button
                     type="button"
                     onClick={() => setOpenId(open ? null : w.id)}
