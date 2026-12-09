@@ -56,17 +56,17 @@ export function DailyHub() {
   return (
     <>
       <nav className="daily-hub-actions" aria-label="Your daily space">
-        <button type="button" onClick={() => setPanel("plan")}>
+        <button type="button" aria-label="Plan my day" onClick={() => setPanel("plan")}>
           <CalendarDays size={20} />
-          <span>Plan my day</span>
+          <span>Plan my day<small>Choose your three</small></span>
         </button>
-        <button type="button" onClick={() => setPanel("recap")}>
+        <button type="button" aria-label="Weekly recap" onClick={() => setPanel("recap")}>
           <Activity size={20} />
-          <span>Weekly recap</span>
+          <span>Weekly recap<small>See the small wins</small></span>
         </button>
-        <button type="button" onClick={() => setPanel("corner")}>
+        <button type="button" aria-label="Our little corner" onClick={() => setPanel("corner")}>
           <Sparkles size={20} />
-          <span>Our little corner</span>
+          <span>Our little corner<small>A space to grow</small></span>
         </button>
       </nav>
       <Sheet

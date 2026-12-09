@@ -64,14 +64,6 @@ export function Shell() {
     document.addEventListener("keydown", navigateTabs);
     return () => document.removeEventListener("keydown", navigateTabs);
   }, []);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  useEffect(() => {
-    const read = () => setDialogOpen(Boolean(document.querySelector('[role="dialog"]')));
-    const observer = new MutationObserver(read);
-    observer.observe(document.body, { childList: true, subtree: true });
-    read();
-    return () => observer.disconnect();
-  }, []);
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -102,9 +94,9 @@ export function Shell() {
     <NowProvider now={now}>
       <Toaster
         theme={theme}
-        position={dialogOpen ? "top-center" : "bottom-center"}
-        offset={dialogOpen ? 24 : 100}
-        mobileOffset={{ top: dialogOpen ? 24 : 100, bottom: dialogOpen ? 24 : 100, left: 16, right: 16 }}
+        position="top-center"
+        offset={24}
+        mobileOffset={{ top: 16, left: 16, right: 16 }}
         closeButton
         toastOptions={{
           style: {
@@ -291,9 +283,7 @@ function Phone() {
       <NowPlaying />
       <div className="ember-edge-top" aria-hidden="true" />
       <div className="ember-edge-bot" aria-hidden="true" />
-      <LifeSearch />
-      <QuickCapture />
-      <Fab />
+      <ActionDock />
       <Nav compact={compact} />
     </div>
   );
@@ -400,7 +390,7 @@ function Fab() {
   const openSession = useEmber((s) => s.openSession);
   const startWorkout = useEmber((s) => s.startWorkout);
   const active = workouts.find((w) => !w.finishedAt);
-  if (tab === "tasks" || tab === "study" || tab === "you" || tab === "progress") return null;
+  if (tab === "today" || tab === "tasks" || tab === "study" || tab === "you" || tab === "progress") return null;
   const label = tab === "fuel" ? "Log a meal" : tab === "move" ? "Log an effort" : active ? "Resume session" : "Start session";
   return (
     <button
@@ -426,8 +416,18 @@ function Fab() {
       }}
     >
       <Plus className="size-7" strokeWidth={2.25} />
+      <span>{label}</span>
     </button>
   );
+}
+
+function ActionDock() {
+  const resting = useEmber((s) => Boolean(s.rest));
+  return <div className={`clay-action-dock${resting ? " above-rest" : ""}`} role="group" aria-label="Quick actions">
+    <LifeSearch />
+    <QuickCapture />
+    <Fab />
+  </div>;
 }
 
 function upcomingDay(workouts: ReturnType<typeof useEmber.getState>["workouts"], programId: string) {

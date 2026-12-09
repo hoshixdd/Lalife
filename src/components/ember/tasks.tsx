@@ -3,6 +3,7 @@ import { Companion } from "./companion";
 import { useCompanionMood } from "./use-companion";
 import { useTaskLists } from "@/lib/ember/use-task-lists";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   ArrowRight,
   CalendarDays,
@@ -78,6 +79,7 @@ export function TaskPreview() {
   const chosen = plans.find((p)=>p.date===today)?.picks.filter((id)=>tasks.some((t)=>t.id===id));
   const preview = chosen?.length ? chosen.flatMap((id)=>{const t=tasks.find((t)=>t.id===id);return t?[t]:[];}) : due.slice(0,2);
   const overdue = due.filter((t) => t.due < today).length;
+  const completed = preview.filter((t) => t.completedAt && !t.skipped).length;
   return (
     <Card className="task-preview">
       <div className="flex items-center justify-between gap-3">
@@ -98,16 +100,22 @@ export function TaskPreview() {
           <ArrowRight className="size-5" />
         </button>
       </div>
+      {Boolean(chosen?.length) && <div className="priority-progress" aria-label={`${completed} of ${preview.length} priorities complete`}>
+        {preview.map((task) => <span key={task.id} className={task.completedAt && !task.skipped ? "is-complete" : ""} />)}
+      </div>}
       {preview.map((task) => (
-        <TaskRow key={task.id} task={task} today={today} onEdit={() => setTab("tasks")} />
+        <TaskRow key={task.id} task={task} today={today} onEdit={() => {
+          flushSync(() => setTab("tasks"));
+          window.dispatchEvent(new CustomEvent("ember-search-result", { detail: { kind: "Task", id: task.id } }));
+        }} />
       ))}
       {!preview.length && (
         <button
           type="button"
           className="mt-3 flex min-h-11 items-center gap-2 font-semibold text-primary"
-          onClick={() => setTab("tasks")}
+          onClick={() => window.dispatchEvent(new Event("ember-quick-capture"))}
         >
-          <Plus className="size-4" /> Plan your day
+          <Plus className="size-4" /> {tasks.length ? "Add a task" : "Add your first task"}
         </button>
       )}
     </Card>
@@ -137,10 +145,20 @@ export function TaskHub() {
   const [query, setQuery] = useState("");
   const [quick, setQuick] = useState("");
   const [editing, setEditing] = useState<LifeTask | null>(null);
+  const [editorVersion, setEditorVersion] = useState(0);
   useEffect(() => {
-    const show = (e: Event) => { const hit=(e as CustomEvent).detail; if(hit?.kind!=="Task")return; const task=useEmber.getState().tasks.find((t)=>t.id===hit.id);if(task)setEditing(task); };
+    const show = (e: Event) => { const hit=(e as CustomEvent).detail; if(hit?.kind!=="Task")return; const task=useEmber.getState().tasks.find((t)=>t.id===hit.id);if(task){setEditing(task);setEditorVersion((v)=>v+1);} };
     window.addEventListener("ember-search-result",show);return()=>window.removeEventListener("ember-search-result",show);
   },[]);
+  useEffect(() => {
+    if (!editorVersion) return;
+    const frame = requestAnimationFrame(() => {
+      const editor = document.querySelector<HTMLElement>('[aria-label="Task details"]');
+      editor?.scrollIntoView({ block: "start", behavior: "instant" });
+      editor?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [editorVersion]);
   const input = useRef<HTMLInputElement>(null);
   const pending = tasks.filter((t) => !t.completedAt);
   const doneToday = tasks.filter(
@@ -260,7 +278,7 @@ export function TaskHub() {
       </div>
       {editing && (
         <TaskEditor
-          key={editing.id}
+          key={`${editing.id}:${editorVersion}`}
           task={editing}
           onClose={() => {
             setEditing(null);
@@ -333,8 +351,6 @@ export function TaskHub() {
           />
         </label>
       </div>
-      <TaskListManager />
-      <RoutineManager />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
@@ -476,6 +492,12 @@ export function TaskHub() {
           )}
         </section>
       )}
+      <section className="task-organize" aria-label="Lists and routines">
+        <h2>Make it your own</h2>
+        <p>Keep your lists and little routines close.</p>
+        <TaskListManager />
+        <RoutineManager />
+      </section>
       <ReminderSettings />
       <FocusTimer tasks={pending} />
       <FocusHistory />
@@ -509,7 +531,7 @@ function TaskRow({
   const done = task.subtasks.filter((s) => s.done).length;
   return (
     <article
-      className="task-row"
+      className={cn("task-row", task.completedAt && "task-row-done")}
       draggable={manual}
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = "move";

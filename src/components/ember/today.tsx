@@ -2,7 +2,7 @@ import { DailyHub, CompanionGreeting } from "./life-hub";
 import { useCompanionMood, useFocusSnapshot, openFocus } from "./use-companion";
 import { TaskPreview } from "./tasks";
 import { useState } from "react";
-import { Activity, BookOpen, Droplets, Flame, Footprints, Moon, Sun, Heart, ArrowUpRight, Check, ListTodo } from "./icons";
+import { Activity, BookOpen, Droplets, Flame, Footprints, Moon, Sun, ArrowUpRight, Check, ListTodo } from "./icons";
 import type { LucideIcon } from "./icons";
 import { dayKey, formatDay, greeting, hourOf, trimNum, weekdayLetter } from "@/lib/ember/dates";
 import { useNow } from "@/lib/ember/now";
@@ -85,7 +85,7 @@ export function Today() {
     <div className="clay-today flex flex-col gap-6 px-4 pt-6 pb-8">
       <header className="clay-today-header"><div><p className="clay-date"><Sun size={15} />{formatDay(today, "long")}</p><p className="clay-hello">{hello}</p></div><button type="button" className="clay-avatar clay-mobile-profile" aria-label="Open your profile" onClick={() => state.setTab("you")}>{(name[0] || "Y").toUpperCase()}</button></header>
       <section className="clay-welcome clay-welcome-compact" aria-label="Your daily companion">
-        <div className="clay-welcome-copy"><span className="clay-gentle-tag"><Heart size={13} />At your own pace</span><h1>{mood === "celebrate" ? <>Small wins.<br />Big smiles.</> : mood === "sleep" ? <>Slow down.<br />Settle in.</> : mood === "focus" ? <>Your time.<br />One thing.</> : <>A little care.<br />A better day.</>}</h1><p>{mood === "celebrate" ? "You made progress today. Take a moment to enjoy it." : mood === "sleep" ? "The rest can wait. A gentler pace is welcome here." : mood === "focus" ? "Your focus timer is running. Let the other things wait." : checkin ? "Your check-in is saved. Follow your own rhythm today." : "How are you feeling? Make a little space for yourself."}</p><button type="button" className="clay-primary-button" onClick={() => setCheckOpen(true)}>{checkin ? "Edit check-in" : "Check in"}<ArrowUpRight size={17} /></button></div>
+        <div className="clay-welcome-copy"><h1>{mood === "celebrate" ? <>Small wins.<br />Big smiles.</> : mood === "sleep" ? <>Slow down.<br />Settle in.</> : mood === "focus" ? <>Your time.<br />One thing.</> : <>A little care.<br />A better day.</>}</h1><p>{mood === "celebrate" ? "You made progress today. Take a moment to enjoy it." : mood === "sleep" ? "The rest can wait. A gentler pace is welcome here." : mood === "focus" ? "Your focus timer is running. Let the other things wait." : checkin ? "Your check-in is saved. Follow your own rhythm today." : "How are you feeling? Make a little space for yourself."}</p><button type="button" className="clay-primary-button" onClick={() => setCheckOpen(true)}>{checkin ? "Edit check-in" : "Check in"}<ArrowUpRight size={17} /></button></div>
         <CompanionGreeting className="clay-companion-art" mood={mood} />
       </section>
       <DailyHub />
@@ -95,9 +95,7 @@ export function Today() {
       <div className="clay-day-pills"><span><ListTodo size={14} />{dueTasks} {dueTasks === 1 ? "task" : "tasks"} for today</span><span><Sun size={14} />{done} of {state.habits.length} habits</span><span><Flame size={14} />{run} day streak</span></div>
       <section className="ember-card daily-rituals rounded-3xl p-4">
         <SectionLabel>Your daily rituals</SectionLabel>
-        <p className="ember-label mt-2 tabular-nums">
-          {run === 0 ? "No streak yet" : run === 1 ? "1-day streak" : <><CountUp value={run} />-day streak</>}
-        </p>
+        <div className="ritual-progress"><p>{done} of {state.habits.length} cared for today</p><progress value={done} max={Math.max(1, state.habits.length)} aria-label="Daily habit goals completed" /></div>
         <ul className="mt-2 flex flex-col">
           {state.habits.map((habit) => {
             const Icon = ICONS[habit.icon] ?? Flame;
